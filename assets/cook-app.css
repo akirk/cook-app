@@ -556,6 +556,10 @@ main { max-width: 1120px; }
 .mi-selected-count { font-weight: 600; }
 
 
+/* Separate Settings from the everyday app sections. */
+#wpadminbar .cook-app-menu-separator,
+.wp-app-masterbar-item > .cook-app-menu-separator { border-top: 1px solid currentColor; margin-top: 0.35rem; padding-top: 0.35rem; }
+
 .page-head-nav .cookbook-brand { display: none; }
 .cookbook-skip-link { position: fixed; top: -10rem; left: 1rem; z-index: 999999; padding: 0.75rem 1rem; background: var(--card); color: var(--fg); border-radius: 0.5rem; }
 .cookbook-skip-link:focus { top: 3rem; }

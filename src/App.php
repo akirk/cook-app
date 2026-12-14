@@ -187,17 +187,16 @@ class App extends BaseApp {
 
     protected function setup_menu(): void {
         $home = home_url( '/' . $this->get_url_path() . '/' );
-        // The sections come first, in the order cook_app_page_head() lists them,
-        // so the admin bar and the in-page section nav read the same way.
-        $this->app->add_menu_item( 'all', __( 'Recipes', 'cook-app' ), $home );
-        $this->app->add_menu_item( 'shopping-list', __( 'Shopping list', 'cook-app' ), $home . 'shopping-list' );
+        $this->app->add_menu_item( 'recipes', __( 'Recipes', 'cook-app' ), $home );
+        $this->app->add_menu_item( 'all', __( 'All recipes', 'cook-app' ), $home, [ 'parent' => 'recipes' ] );
+        $this->app->add_menu_item( 'by-ingredients', __( 'By ingredients', 'cook-app' ), $home . 'by-ingredients', [ 'parent' => 'recipes' ] );
+        $this->app->add_menu_item( 'new', __( 'New recipe', 'cook-app' ), $home . 'new', [ 'parent' => 'recipes' ] );
+        $this->app->add_menu_item( 'import', __( 'Import from web', 'cook-app' ), $home . 'import', [ 'parent' => 'recipes' ] );
         $this->app->add_menu_item( 'planner', __( 'Week planner', 'cook-app' ), $home . 'planner' );
+        $this->app->add_menu_item( 'shopping-list', __( 'Shopping list', 'cook-app' ), $home . 'shopping-list' );
         $this->app->add_menu_item( 'cooked', __( 'Cooking history', 'cook-app' ), $home . 'cooked' );
-        $this->app->add_menu_item( 'by-ingredients', __( 'By ingredients', 'cook-app' ), $home . 'by-ingredients' );
         $this->app->add_menu_item( 'manage-ingredients', __( 'Manage ingredients', 'cook-app' ), $home . 'manage-ingredients' );
-        $this->app->add_menu_item( 'new', __( 'New recipe', 'cook-app' ), $home . 'new' );
-        $this->app->add_menu_item( 'import', __( 'Import from web', 'cook-app' ), $home . 'import' );
-        $this->app->add_menu_item( 'settings', __( 'Settings', 'cook-app' ), $home . 'settings' );
+        $this->app->add_menu_item( 'settings', __( 'Settings', 'cook-app' ), $home . 'settings', [ 'class' => 'cook-app-menu-separator' ] );
     }
 
     public function activate(): void {
