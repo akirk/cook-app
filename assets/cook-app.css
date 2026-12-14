@@ -456,7 +456,8 @@ body.cook-mode-active { overflow: hidden; }
 .recipe-alpha-heading { margin: 0 0 0.4rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--line); font-size: 1.1rem; }
 .recipe-alpha-list { list-style: none; padding: 0; margin: 0; }
 .recipe-alpha-list li { border-bottom: 1px dashed var(--line); }
-.recipe-alpha-list a { display: grid; gap: 0.12rem; padding: 0.38rem 0; text-decoration: none; color: inherit; }
+.recipe-alpha-list a { display: flex; align-items: center; gap: 0.5rem; padding: 0.38rem 0; text-decoration: none; color: inherit; }
+.recipe-alpha-thumbnail { width: 2rem; height: 2rem; flex-shrink: 0; object-fit: cover; border-radius: 0.25rem; }
 .recipe-alpha-list a:hover .recipe-title { color: var(--accent); }
 .recipe-alpha-list .recipe-title { min-width: 0; }
 .recipe-recent-list { list-style: none; padding: 0; margin: 1rem 0; }

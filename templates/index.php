@@ -332,6 +332,7 @@ include __DIR__ . '/_header.php';
                     <?php foreach ( $group as $r ) : ?>
                         <li>
                             <a href="<?php echo esc_url( home_url( '/cook-app/recipe/' . $r->ID ) ); ?>">
+                                <?php echo get_the_post_thumbnail( $r->ID, 'thumbnail', [ 'class' => 'recipe-alpha-thumbnail', 'alt' => '', 'loading' => 'lazy' ] ); ?>
                                 <span class="recipe-title">
                                     <?php echo esc_html( get_the_title( $r ) ); ?>
                                 </span>
