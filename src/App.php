@@ -196,7 +196,7 @@ class App extends BaseApp {
         $this->app->add_menu_item( 'shopping-list', __( 'Shopping list', 'cook-app' ), $home . 'shopping-list' );
         $this->app->add_menu_item( 'cooked', __( 'Cooking history', 'cook-app' ), $home . 'cooked' );
         $this->app->add_menu_item( 'manage-ingredients', __( 'Manage ingredients', 'cook-app' ), $home . 'manage-ingredients' );
-        $this->app->add_menu_item( 'settings', __( 'Settings', 'cook-app' ), $home . 'settings', [ 'class' => 'cook-app-menu-separator' ] );
+        $this->app->add_menu_item( 'settings', __( 'Settings', 'cook-app' ), $home . 'settings', [ 'separator_before' => true ] );
     }
 
     public function activate(): void {
