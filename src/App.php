@@ -80,7 +80,37 @@ class App extends BaseApp {
         ] );
         add_filter( 'wp_app_init_cook-app', [ $this, 'register_themes' ] );
         add_filter( 'cook_app_selected_theme', [ $this, 'get_selected_theme' ] );
+        add_filter( 'my_apps_upcoming_cook-app', [ $this, 'upcoming_meals' ], 10, 2 );
         add_filter( 'my_apps_widgets', [ $this, 'register_launcher_widgets' ] );
+    }
+
+    public function upcoming_meals( array $events, \DateTimeImmutable $now ): array {
+        if ( ! current_user_can( 'read' ) ) {
+            return $events;
+        }
+        $planner = $this->services->planner();
+        $slots = $planner->meal_slots();
+        foreach ( [ $now, $now->modify( '+1 week' ) ] as $day ) {
+            $week = $planner->normalize_week_start( $day->format( 'Y-m-d' ) );
+            $plan_id = $planner->get_user_week_plan_id( $week, false );
+            foreach ( $planner->get_week_meals( $plan_id ) as $date => $meals ) {
+                if ( $date < $now->format( 'Y-m-d' ) ) {
+                    continue;
+                }
+                foreach ( $slots as $slot => $label ) {
+                    $id = absint( $meals[ $slot ] ?? 0 );
+                    if ( ! $id || self::POST_TYPE !== get_post_type( $id ) || ! current_user_can( 'read_post', $id ) || post_password_required( $id ) ) {
+                        continue;
+                    }
+                    $events[] = [
+                        'when'  => $date,
+                        'title' => $label . ' · ' . get_the_title( $id ),
+                        'url'   => home_url( '/' . $this->get_url_path() . '/recipe/' . $id ),
+                    ];
+                }
+            }
+        }
+        return $events;
     }
 
     public function register_launcher_widgets( array $widgets ): array {
