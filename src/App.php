@@ -80,6 +80,42 @@ class App extends BaseApp {
         ] );
         add_filter( 'wp_app_init_cook-app', [ $this, 'register_themes' ] );
         add_filter( 'cook_app_selected_theme', [ $this, 'get_selected_theme' ] );
+        add_filter( 'my_apps_widgets', [ $this, 'register_launcher_widgets' ] );
+    }
+
+    public function register_launcher_widgets( array $widgets ): array {
+        if ( current_user_can( 'read' ) ) {
+            $widgets['cook-recipe'] = [
+                'app'      => 'cook-app',
+                'name'     => __( 'From your cookbook', 'cook-app' ),
+                'layout'   => 'feature',
+                'callback' => [ $this, 'recipe_widget' ],
+            ];
+        }
+        return $widgets;
+    }
+
+    public function recipe_widget(): array {
+        $recipes = $this->services->recipes()->search_recipes( [ 'limit' => 1 ] );
+        if ( ! $recipes || post_password_required( $recipes[0] ) ) {
+            return [];
+        }
+
+        $recipe = $this->services->recipes()->recipe_payload( $recipes[0], false );
+        $details = [];
+        if ( $recipe['servings'] ) {
+            /* translators: %d: Number of servings. */
+            $details[] = sprintf( _n( '%d serving', '%d servings', $recipe['servings'], 'cook-app' ), $recipe['servings'] );
+        }
+        if ( ! empty( $recipe['categories'][0]['name'] ) ) {
+            $details[] = $recipe['categories'][0]['name'];
+        }
+        return [
+            'title' => $recipe['title'],
+            'url'   => $recipe['url'],
+            'image' => $recipe['thumbnail_url'],
+            'text'  => implode( ' · ', $details ),
+        ];
     }
 
     public function register_themes( WpApp $app ): WpApp {
