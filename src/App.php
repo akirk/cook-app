@@ -80,6 +80,149 @@ class App extends BaseApp {
         ] );
         add_filter( 'wp_app_init_cook-app', [ $this, 'register_themes' ] );
         add_filter( 'cook_app_selected_theme', [ $this, 'get_selected_theme' ] );
+        add_filter( 'my_apps_upcoming_cook-app', [ $this, 'upcoming_meals' ], 10, 2 );
+        add_filter( 'my_apps_widgets', [ $this, 'register_launcher_widgets' ] );
+    }
+
+    public function upcoming_meals( array $events, \DateTimeImmutable $now ): array {
+        if ( ! current_user_can( 'read' ) ) {
+            return $events;
+        }
+        $planner = $this->services->planner();
+        $slots = $planner->meal_slots();
+        foreach ( [ $now, $now->modify( '+1 week' ) ] as $day ) {
+            $week = $planner->normalize_week_start( $day->format( 'Y-m-d' ) );
+            $plan_id = $planner->get_user_week_plan_id( $week, false );
+            foreach ( $planner->get_week_meals( $plan_id ) as $date => $meals ) {
+                if ( $date < $now->format( 'Y-m-d' ) ) {
+                    continue;
+                }
+                foreach ( $slots as $slot => $label ) {
+                    $id = absint( $meals[ $slot ] ?? 0 );
+                    if ( ! $id || self::POST_TYPE !== get_post_type( $id ) || ! current_user_can( 'read_post', $id ) || post_password_required( $id ) ) {
+                        continue;
+                    }
+                    $events[] = [
+                        'when'  => $date,
+                        'title' => $label . ' · ' . get_the_title( $id ),
+                        'url'   => home_url( '/' . $this->get_url_path() . '/recipe/' . $id ),
+                    ];
+                }
+            }
+        }
+        return $events;
+    }
+
+    public function register_launcher_widgets( array $widgets ): array {
+        if ( current_user_can( 'read' ) ) {
+            $widgets['cook-recipe'] = [
+                'app'      => 'cook-app',
+                'name'     => __( 'From your cookbook', 'cook-app' ),
+                'layout'   => 'feature',
+                'callback' => [ $this, 'recipe_widget' ],
+                'actions'  => [
+                    'shuffle' => [
+                        'label'    => __( 'Another recipe', 'cook-app' ),
+                        'icon'     => 'dashicons-randomize',
+                        'callback' => [ $this, 'random_recipe_widget' ],
+                    ],
+                ],
+                'settings' => [
+                    'source' => [
+                        'label'   => __( 'Show', 'cook-app' ),
+                        'default' => 'latest',
+                        'options' => [
+                            'latest'  => __( 'Latest recipe', 'cook-app' ),
+                            'random'  => __( 'Random recipe', 'cook-app' ),
+                            'unused'  => __( 'Not cooked in 30 days', 'cook-app' ),
+                            'planned' => __( 'Today’s planned meal', 'cook-app' ),
+                        ],
+                    ],
+                ],
+            ];
+        }
+        return $widgets;
+    }
+
+    public function recipe_widget( array $settings = [] ): array {
+        $source = $settings['source'] ?? 'latest';
+        if ( 'planned' === $source ) {
+            $planner = $this->services->planner();
+            $week = $planner->normalize_week_start();
+            $plan = $planner->get_user_week_plan_id( $week, false );
+            $today = $planner->get_week_meals( $plan )[ current_time( 'Y-m-d' ) ] ?? [];
+            foreach ( $planner->meal_slots() as $slot => $label ) {
+                $id = absint( $today[ $slot ] ?? 0 );
+                if ( $id && self::POST_TYPE === get_post_type( $id ) && current_user_can( 'read_post', $id ) && ! post_password_required( $id ) ) {
+                    return $this->recipe_card( get_post( $id ), $label );
+                }
+            }
+            return [
+                'title' => __( 'No meals planned for today', 'cook-app' ),
+                'text'  => __( 'Open the meal planner', 'cook-app' ),
+                'url'   => home_url( '/' . $this->get_url_path() . '/planner' ),
+            ];
+        }
+
+        $card = $this->pick_recipe_card( $source );
+        if ( $card ) {
+            return $card;
+        }
+        return [
+            'title' => 'unused' === $source ? __( 'No recipes match this filter', 'cook-app' ) : __( 'No recipes yet', 'cook-app' ),
+            'text'  => __( 'Open your cookbook', 'cook-app' ),
+            'url'   => home_url( '/' . $this->get_url_path() . '/' ),
+        ];
+    }
+
+    public function random_recipe_widget( array $settings, string $current ) {
+        $source = 'unused' === ( $settings['source'] ?? '' ) ? 'unused' : 'random';
+        $card = $this->pick_recipe_card( $source, absint( $current ) );
+        if ( ! $card ) {
+            return new \WP_Error( 'no_other_recipe', __( 'No other recipes are available for this selection.', 'cook-app' ) );
+        }
+        return $card;
+    }
+
+    private function pick_recipe_card( string $source, int $current = 0 ): array {
+        $exclude = $current ? [ $current ] : [];
+        if ( 'unused' === $source ) {
+            $cutoff = current_datetime()->modify( '-29 days' )->format( 'Y-m-d' );
+            foreach ( self::get_user_cooked_entries() as $entry ) {
+                if ( get_post_meta( $entry->ID, self::META_COOKED_DATE, true ) < $cutoff ) {
+                    break;
+                }
+                $exclude[] = (int) get_post_meta( $entry->ID, self::META_COOKED_RECIPE_ID, true );
+            }
+        }
+        $recipes = get_posts( [
+            'post_type'      => self::POST_TYPE,
+            'post_status'    => 'publish',
+            'has_password'   => false,
+            'posts_per_page' => 1,
+            'orderby'        => 'latest' === $source ? 'date ID' : 'rand',
+            'order'          => 'DESC',
+            'exclude'        => $exclude,
+        ] );
+        if ( ! $recipes || ! current_user_can( 'read_post', $recipes[0]->ID ) ) {
+            return [];
+        }
+        return $this->recipe_card( $recipes[0] );
+    }
+
+    private function recipe_card( \WP_Post $post, string $slot = '' ): array {
+        $recipe = $this->services->recipes()->recipe_payload( $post, false );
+        $details = $slot ? [ $slot ] : [];
+        if ( ! empty( $recipe['categories'][0]['name'] ) ) {
+            $details[] = $recipe['categories'][0]['name'];
+        }
+        return [
+            'current' => $post->ID,
+            'title' => $recipe['title'],
+            'url'   => $recipe['url'],
+            'image' => $recipe['thumbnail_url'],
+            'text'  => implode( ' · ', $details ),
+        ];
     }
 
     public function register_themes( WpApp $app ): WpApp {
