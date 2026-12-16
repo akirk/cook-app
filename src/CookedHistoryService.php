@@ -48,6 +48,11 @@ class CookedHistoryService extends AbstractService {
             ],
         ];
 
+        if ( ! empty( $args['since'] ) ) {
+            $query['meta_value'] = $this->sanitize_cooked_date( $args['since'] );
+            $query['meta_compare'] = '>=';
+        }
+
         $recipe_id = isset( $args['recipe_id'] ) ? absint( $args['recipe_id'] ) : 0;
         if ( $recipe_id ) {
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- scoped lookup for one user's cooking history.
