@@ -204,10 +204,7 @@ class App extends BaseApp {
         $exclude = $current ? [ $current ] : [];
         if ( 'unused' === $source ) {
             $cutoff = current_datetime()->modify( '-29 days' )->format( 'Y-m-d' );
-            foreach ( self::get_user_cooked_entries() as $entry ) {
-                if ( get_post_meta( $entry->ID, self::META_COOKED_DATE, true ) < $cutoff ) {
-                    break;
-                }
+            foreach ( self::get_user_cooked_entries( [ 'since' => $cutoff ] ) as $entry ) {
                 $exclude[] = (int) get_post_meta( $entry->ID, self::META_COOKED_RECIPE_ID, true );
             }
         }
@@ -218,7 +215,8 @@ class App extends BaseApp {
             'posts_per_page' => 1,
             'orderby'        => 'latest' === $source ? 'date ID' : 'rand',
             'order'          => 'DESC',
-            'exclude'        => $exclude,
+            // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- Exclude the current and recently cooked recipes before selecting one; filtering a fixed batch can miss eligible recipes.
+            'exclude'        => array_values( array_unique( array_filter( $exclude ) ) ),
         ];
         if ( $category ) {
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- The widget category setting requires a taxonomy filter.
