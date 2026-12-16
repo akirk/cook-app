@@ -115,6 +115,13 @@ class App extends BaseApp {
 
     public function register_launcher_widgets( array $widgets ): array {
         if ( current_user_can( 'read' ) ) {
+            $categories = [ '' => __( 'All categories', 'cook-app' ) ];
+            $terms = get_terms( [ 'taxonomy' => self::TAX_CATEGORY, 'hide_empty' => true ] );
+            if ( ! is_wp_error( $terms ) ) {
+                foreach ( $terms as $term ) {
+                    $categories[ $term->term_id ] = $term->name;
+                }
+            }
             $widgets['cook-recipe'] = [
                 'app'      => 'cook-app',
                 'name'     => __( 'From your cookbook', 'cook-app' ),
@@ -138,6 +145,11 @@ class App extends BaseApp {
                             'planned' => __( 'Today’s planned meal', 'cook-app' ),
                         ],
                     ],
+                    'category' => [
+                        'label'   => __( 'Category', 'cook-app' ),
+                        'default' => '',
+                        'options' => $categories,
+                    ],
                 ],
             ];
         }
@@ -146,6 +158,7 @@ class App extends BaseApp {
 
     public function recipe_widget( array $settings = [] ): array {
         $source = $settings['source'] ?? 'latest';
+        $category = absint( $settings['category'] ?? 0 );
         if ( 'planned' === $source ) {
             $planner = $this->services->planner();
             $week = $planner->normalize_week_start();
@@ -154,6 +167,9 @@ class App extends BaseApp {
             foreach ( $planner->meal_slots() as $slot => $label ) {
                 $id = absint( $today[ $slot ] ?? 0 );
                 if ( $id && self::POST_TYPE === get_post_type( $id ) && current_user_can( 'read_post', $id ) && ! post_password_required( $id ) ) {
+                    if ( $category && ! has_term( $category, self::TAX_CATEGORY, $id ) ) {
+                        continue;
+                    }
                     return $this->recipe_card( get_post( $id ), $label );
                 }
             }
@@ -164,12 +180,12 @@ class App extends BaseApp {
             ];
         }
 
-        $card = $this->pick_recipe_card( $source );
+        $card = $this->pick_recipe_card( $source, 0, $category );
         if ( $card ) {
             return $card;
         }
         return [
-            'title' => 'unused' === $source ? __( 'No recipes match this filter', 'cook-app' ) : __( 'No recipes yet', 'cook-app' ),
+            'title' => $category || 'unused' === $source ? __( 'No recipes match this filter', 'cook-app' ) : __( 'No recipes yet', 'cook-app' ),
             'text'  => __( 'Open your cookbook', 'cook-app' ),
             'url'   => home_url( '/' . $this->get_url_path() . '/' ),
         ];
@@ -177,14 +193,14 @@ class App extends BaseApp {
 
     public function random_recipe_widget( array $settings, string $current ) {
         $source = 'unused' === ( $settings['source'] ?? '' ) ? 'unused' : 'random';
-        $card = $this->pick_recipe_card( $source, absint( $current ) );
+        $card = $this->pick_recipe_card( $source, absint( $current ), absint( $settings['category'] ?? 0 ) );
         if ( ! $card ) {
             return new \WP_Error( 'no_other_recipe', __( 'No other recipes are available for this selection.', 'cook-app' ) );
         }
         return $card;
     }
 
-    private function pick_recipe_card( string $source, int $current = 0 ): array {
+    private function pick_recipe_card( string $source, int $current = 0, int $category = 0 ): array {
         $exclude = $current ? [ $current ] : [];
         if ( 'unused' === $source ) {
             $cutoff = current_datetime()->modify( '-29 days' )->format( 'Y-m-d' );
@@ -195,7 +211,7 @@ class App extends BaseApp {
                 $exclude[] = (int) get_post_meta( $entry->ID, self::META_COOKED_RECIPE_ID, true );
             }
         }
-        $recipes = get_posts( [
+        $query = [
             'post_type'      => self::POST_TYPE,
             'post_status'    => 'publish',
             'has_password'   => false,
@@ -203,7 +219,19 @@ class App extends BaseApp {
             'orderby'        => 'latest' === $source ? 'date ID' : 'rand',
             'order'          => 'DESC',
             'exclude'        => $exclude,
-        ] );
+        ];
+        if ( $category ) {
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- The widget category setting requires a taxonomy filter.
+            $query['tax_query'] = [
+                [
+                    'taxonomy'         => self::TAX_CATEGORY,
+                    'field'            => 'term_id',
+                    'terms'            => [ $category ],
+                    'include_children' => false,
+                ],
+            ];
+        }
+        $recipes = get_posts( $query );
         if ( ! $recipes || ! current_user_can( 'read_post', $recipes[0]->ID ) ) {
             return [];
         }
