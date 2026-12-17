@@ -274,6 +274,7 @@ body.cook-mode-active { overflow: hidden; }
 .page-head { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
 .page-head-main { display: grid; gap: 0.8rem; min-width: 0; }
 .page-head-main h1 { margin: 0; }
+body.wp-app-body main .page-actions .blummy-link { margin-inline-start: auto; white-space: nowrap; color: var(--accent-fg); }
 .page-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
 .soft-panel { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1rem; }
 .shopping-list { list-style: none; padding: 0; margin: 1rem 0; border-top: 1px solid var(--line); }

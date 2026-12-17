@@ -4,6 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 use CookApp\App;
+use CookApp\ServiceContainer;
 
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- idempotent read-only search.
 $search = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
@@ -146,12 +147,19 @@ $new_recipe_url = $search !== ''
 
 $page_title = __( 'Cook App', 'cook-app' );
 include __DIR__ . '/_header.php';
-?>
 
-<?php cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' ) : __( 'Your recipe collection', 'cook-app' ), [
+$blummy_url = ServiceContainer::default()->imports()->blummy_url();
+cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' ) : __( 'Your recipe collection', 'cook-app' ), [
     'current_section' => 'recipes',
-    'subtitle' => $cookbook_theme === 'classic' ? '' : __( 'Good food, gathered in one place.', 'cook-app' ),
-] ); ?>
+    'subtitle'        => $cookbook_theme === 'classic' ? '' : __( 'Good food, gathered in one place.', 'cook-app' ),
+    'actions_html'    => $blummy_url ? sprintf(
+        '<a class="btn blummy-link" href="%s" target="_blank" rel="noopener noreferrer" title="%s">%s</a>',
+        esc_url( $blummy_url ),
+        esc_attr__( 'Save recipes from other websites with the Blummy browser extension', 'cook-app' ),
+        esc_html__( 'Add to Blummy', 'cook-app' )
+    ) : '',
+] );
+?>
 
 <form method="get" action="" class="home-search">
     <label class="screen-reader-text" for="cookbook-search"><?php esc_html_e( 'Search recipes', 'cook-app' ); ?></label>

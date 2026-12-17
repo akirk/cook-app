@@ -304,6 +304,8 @@ class App extends BaseApp {
         add_action( 'admin_post_cookbook_merge_ingredients', [ $ingredient_admin, 'handle_merge_ingredients' ] );
         add_action( 'admin_post_cookbook_group_ingredients', [ $ingredient_admin, 'handle_group_ingredients' ] );
         add_action( 'admin_post_cookbook_rename_ingredient', [ $ingredient_admin, 'handle_rename_ingredient' ] );
+        add_action( 'wp_ajax_cook_app_blummy_save', [ $imports, 'ajax_blummy_save' ] );
+        add_action( 'wp_ajax_nopriv_cook_app_blummy_save', [ $imports, 'ajax_blummy_save' ] );
         add_action( 'wp_ajax_cookbook_lookup_source_url', [ $imports, 'ajax_lookup_source_url' ] );
         add_action( 'wp_ajax_cookbook_parse_url', [ $imports, 'ajax_parse_url' ] );
         add_action( 'wp_ajax_cookbook_parse_text', [ $imports, 'ajax_parse_text' ] );

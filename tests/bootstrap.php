@@ -19,6 +19,27 @@ if ( ! function_exists( 'is_wp_error' ) ) {
 if ( ! function_exists( 'absint' ) ) {
     function absint( $value ) { return abs( (int) $value ); }
 }
+if ( ! function_exists( 'admin_url' ) ) {
+    function admin_url( $path = '' ) { return 'https://example.com/wp-admin/' . $path; }
+}
+if ( ! function_exists( 'get_current_blog_id' ) ) {
+    function get_current_blog_id() { return 1; }
+}
+if ( ! function_exists( 'get_current_user_id' ) ) {
+    function get_current_user_id() { return 7; }
+}
+if ( ! function_exists( 'wp_hash' ) ) {
+    function wp_hash( $data, $scheme = 'auth' ) { return hash_hmac( 'sha256', $data, $scheme ); }
+}
+if ( ! function_exists( 'wp_json_encode' ) ) {
+    function wp_json_encode( $data ) { return json_encode( $data ); }
+}
+if ( ! function_exists( 'wp_unslash' ) ) {
+    function wp_unslash( $data ) { return stripslashes( $data ); }
+}
+if ( ! function_exists( 'wp_send_json' ) ) {
+    function wp_send_json( $data, $status = null ) { throw new RuntimeException( $data['message'], (int) $status ); }
+}
 if ( ! function_exists( 'is_user_logged_in' ) ) {
     function is_user_logged_in() { return ! empty( $GLOBALS['cook_app_test_user_logged_in'] ); }
 }

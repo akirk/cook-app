@@ -1,6 +1,7 @@
 <?php
 
 use CookApp\ImportService;
+use CookApp\ServiceContainer;
 use CookApp\RecipeParser;
 use CookApp\JsonLdRecipeParser;
 use CookApp\MicrodataRecipeParser;
@@ -8,6 +9,39 @@ use CookApp\RdfaRecipeParser;
 use PHPUnit\Framework\TestCase;
 
 class ImportServiceTest extends TestCase {
+    public function test_blummy_configuration_requires_edit_access_and_a_signed_capture(): void {
+        $imports = ( new ServiceContainer() )->imports();
+        $caps = $GLOBALS['cook_app_test_user_caps'] ?? [];
+        $logged_in = $GLOBALS['cook_app_test_user_logged_in'] ?? false;
+        $post = $_POST;
+        try {
+            $GLOBALS['cook_app_test_user_logged_in'] = true;
+            $GLOBALS['cook_app_test_user_caps'] = [];
+            $this->assertSame( '', $imports->blummy_url() );
+            $GLOBALS['cook_app_test_user_caps']['edit_posts'] = true;
+            $link = $imports->blummy_url();
+            $this->assertStringStartsWith( 'https://blummy.com/#add=', $link );
+            $action = json_decode( rawurldecode( explode( '#add=', $link )[1] ), true );
+            $this->assertSame( admin_url( 'admin-ajax.php' ), $action['url'] );
+            $this->assertSame( 'inline', $action['run'] );
+            $this->assertSame( 'cook_app_blummy_save', $action['fields']['action'] );
+            $this->assertSame( '{page_html}', $action['fields']['html'] );
+            $this->assertSame( '{current_url}', $action['fields']['url'] );
+            $this->assertArrayNotHasKey( 'key', $action['fields'] );
+            $this->assertNotEmpty( $action['fields']['signature'] );
+
+            $_POST = $action['fields'];
+            $_POST['signature'] .= 'changed';
+            $this->expectException( RuntimeException::class );
+            $this->expectExceptionCode( 403 );
+            $imports->ajax_blummy_save();
+        } finally {
+            $_POST = $post;
+            $GLOBALS['cook_app_test_user_caps'] = $caps;
+            $GLOBALS['cook_app_test_user_logged_in'] = $logged_in;
+        }
+    }
+
     public function test_bundled_parser_registers_through_parser_hook(): void {
         $imports = ( new ReflectionClass( ImportService::class ) )->newInstanceWithoutConstructor();
 
