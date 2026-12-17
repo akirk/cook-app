@@ -255,29 +255,75 @@ class ImportService extends AbstractService {
             return $actions;
         }
 
-        $actions[] = [
+        $actions[] = $this->extension_action(
+            rest_url( 'friends/v1/extension/action' ),
+            [ 'action' => 'cook_app_save_recipe', 'key' => $browser_key ]
+        );
+        return $actions;
+    }
+
+    private function extension_action( string $endpoint, array $auth ): array {
+        return [
             'id'               => 'cook-app-save-recipe',
             'name'             => __( 'Save as Recipe', 'cook-app' ),
-            'url'              => rest_url( 'friends/v1/extension/action' ),
+            'url'              => $endpoint,
             'method'           => 'POST',
             'run'              => 'inline',
             'progress_message' => __( 'Saving recipe...', 'cook-app' ),
             'success_message'  => __( 'Recipe saved.', 'cook-app' ),
-            'fields'           => [
-                'action' => 'cook_app_save_recipe',
-                'key'    => $browser_key,
+            'fields'           => $auth + [
                 'url'    => '{current_url}',
                 'html'   => '{page_html}',
             ],
             'category'         => __( 'Recipes', 'cook-app' ),
         ];
-        return $actions;
+    }
+
+    // Saved blummlets outlive a WP nonce. The signature binds this action to
+    // the site and user. A valid WordPress login is still required on every POST.
+    private function blummy_signature(): string {
+        return wp_hash( 'cook_app_blummy_save:' . get_current_blog_id() . ':' . get_current_user_id(), 'nonce' );
+    }
+
+    public function blummy_url(): string {
+        if ( ! current_user_can( 'edit_posts' ) ) {
+            return '';
+        }
+        $action = $this->extension_action(
+            admin_url( 'admin-ajax.php' ),
+            [ 'action' => 'cook_app_blummy_save', 'signature' => $this->blummy_signature() ]
+        );
+        return 'https://blummy.com/#add=' . rawurlencode( wp_json_encode( $action ) );
+    }
+
+    public function ajax_blummy_save(): void {
+        if ( ! is_user_logged_in() ) {
+            wp_send_json( [ 'success' => false, 'message' => __( 'Sign in to your WordPress site and try again.', 'cook-app' ) ], 401 );
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verify the persistent action signature below.
+        $signature = isset( $_POST['signature'] ) ? sanitize_text_field( wp_unslash( $_POST['signature'] ) ) : '';
+        if ( ! hash_equals( $this->blummy_signature(), $signature ) ) {
+            wp_send_json( [ 'success' => false, 'message' => __( 'Add Cook App to Blummy again from Import from web.', 'cook-app' ) ], 403 );
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Signature checked above. The importer handles the URL and raw page HTML.
+        $result = $this->save_extension_capture( wp_unslash( $_POST['url'] ?? '' ), wp_unslash( $_POST['html'] ?? '' ) );
+        if ( is_wp_error( $result ) ) {
+            wp_send_json( [ 'success' => false, 'message' => $result->get_error_message() ], $result->get_error_data()['status'] ?? 400 );
+        }
+        // Blummy prefers edit_url when present. Its View recipe link should open the recipe.
+        unset( $result['edit_url'] );
+        wp_send_json( $result );
     }
 
     public function handle_extension_save( $response, \WP_REST_Request $request, \WP_User $current_user, $context ) {
         if ( null !== $response ) {
             return $response;
         }
+        return $this->save_extension_capture( wp_unslash( $request->get_param( 'url' ) ), wp_unslash( $request->get_param( 'html' ) ) );
+    }
+
+    private function save_extension_capture( $url, $html ) {
         if ( ! current_user_can( 'edit_posts' ) ) {
             return new \WP_Error(
                 'cookbook_extension_not_allowed',
@@ -286,9 +332,9 @@ class ImportService extends AbstractService {
             );
         }
 
-        $url = esc_url_raw( (string) wp_unslash( $request->get_param( 'url' ) ) );
-        // Raw page HTML; passed to Importer::from_html which extracts JSON-LD or strips tags.
-        $html = (string) wp_unslash( $request->get_param( 'html' ) );
+        $url = esc_url_raw( (string) $url );
+        // Importer::from_html needs the original page markup to extract JSON-LD.
+        $html = (string) $html;
         $existing = $url !== '' ? $this->services->recipes()->find_recipe_by_source_url( $url ) : null;
         if ( $existing ) {
             return [
