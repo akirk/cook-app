@@ -4,7 +4,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 use CookApp\App;
-use CookApp\ServiceContainer;
 
 if ( ! current_user_can( 'edit_posts' ) ) {
     wp_die( esc_html__( 'Not allowed.', 'cook-app' ), 403 );
@@ -150,12 +149,6 @@ include __DIR__ . '/_header.php';
         </aside>
     </div>
 </form>
-<section>
-    <h2><?php esc_html_e( 'Save recipes with Blummy', 'cook-app' ); ?></h2>
-    <p><?php esc_html_e( 'While signed in to this site, choose Save as Recipe in Blummy to import the page you’re viewing directly into Cook App.', 'cook-app' ); ?></p>
-    <a class="btn" href="<?php echo esc_url( ServiceContainer::default()->imports()->blummy_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Add to Blummy', 'cook-app' ); ?></a>
-</section>
-
 
 
 

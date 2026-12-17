@@ -11,6 +11,8 @@ if ( ! function_exists( 'cook_app_page_head' ) ) {
                 'aria-label'   => true,
                 'class'        => true,
                 'href'         => true,
+                'rel'          => true,
+                'target'       => true,
                 'title'        => true,
             ],
             'button' => [

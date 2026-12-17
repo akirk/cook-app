@@ -303,7 +303,7 @@ class ImportService extends AbstractService {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verify the persistent action signature below.
         $signature = isset( $_POST['signature'] ) ? sanitize_text_field( wp_unslash( $_POST['signature'] ) ) : '';
         if ( ! hash_equals( $this->blummy_signature(), $signature ) ) {
-            wp_send_json( [ 'success' => false, 'message' => __( 'Add Cook App to Blummy again from Import from web.', 'cook-app' ) ], 403 );
+            wp_send_json( [ 'success' => false, 'message' => __( 'Open your recipe collection and choose Add to Blummy again.', 'cook-app' ) ], 403 );
         }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Signature checked above. The importer handles the URL and raw page HTML.
