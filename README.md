@@ -131,8 +131,26 @@ Yes. The text domain is `cook-app`, and a German translation is included.
 
 ## Changelog
 
+### 1.2.0
+- Add a configurable My Apps cookbook widget with latest, random, not recently cooked, and today's planned meal options, category filtering, and shuffle.
+- Show upcoming planned meals in My Apps.
+- Add recipe photos to compact view and group recipe actions in the navigation.
+- Limit widget cooking-history queries to the recent date window.
+
 ### 1.1.1
+- Add the Cookbook theme with a Classic alternative and improve recipe browsing.
+- Add inline ingredient editing and merging.
+- Make recipe taxonomies nonpublic and require wp-app 2.1 for protected attachment REST access.
+- Move abilities to the `cook-app` namespace.
 - Correct the plugin version and add release version checks.
+
+### 1.1.0
+- Add meal planning, shopping lists with shop mode, and recipe variations.
+- Add step-by-step cooking mode and cooking history with notes.
+- Improve ingredient management, recipe browsing, and structured recipe imports.
+- Add JSON-LD recipe import/export, full cookbook backup and restore, and Mealie recipe-export ZIP imports with photos.
+- Add the Abilities API, extensible recipe parsers, Static Archive integration, and German translations.
+- Improve access controls and prepare the plugin for the WordPress.org directory.
 
 ### 1.0.0
 - Initial release.
