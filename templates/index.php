@@ -167,6 +167,7 @@ cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' )
 
 <?php if ( $blummy_url ) : ?>
 <dialog id="blummy-explanation" class="blummy-explanation" aria-labelledby="blummy-explanation-title">
+    <form method="dialog" class="blummy-close-form"><button type="submit" class="blummy-close" aria-label="<?php esc_attr_e( 'Close', 'cook-app' ); ?>"><span aria-hidden="true">&times;</span></button></form>
     <h2 id="blummy-explanation-title"><?php esc_html_e( 'Save recipes from the web', 'cook-app' ); ?></h2>
     <p><?php
         printf(
@@ -185,7 +186,6 @@ cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' )
     <p><?php esc_html_e( 'Drag this bookmarklet to your bookmarks bar, then click it when you are on a recipe you want to collect. It opens Cook App in a new tab to import the recipe link. No browser extension is needed.', 'cook-app' ); ?></p>
     <p><a class="btn" href="<?php echo esc_url( home_url( '/cook-app/import' ) ); ?>" data-recipe-bookmarklet="<?php echo esc_url( add_query_arg( 'autoimport', '1', home_url( '/cook-app/import' ) ) ); ?>" draggable="true"><?php esc_html_e( 'Save as Recipe', 'cook-app' ); ?></a></p>
     <?php endif; ?>
-    <form method="dialog"><button type="submit" class="btn"><?php esc_html_e( 'Close', 'cook-app' ); ?></button></form>
 </dialog>
 <?php endif; ?>
 
