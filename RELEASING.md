@@ -6,9 +6,9 @@ Configure `SVN_USERNAME` and `SVN_PASSWORD` in the repository's `production`
 environment or repository Actions secrets. The WordPress.org account must have
 commit access to `cook-app`. Environment protection rules may require approval.
 
-- [Deployment workflow](https://github.com/akirk/cookbook/actions/workflows/deploy.yml)
-- [Create a GitHub release](https://github.com/akirk/cookbook/releases/new)
-- [Environment settings](https://github.com/akirk/cookbook/settings/environments)
+- [Deployment workflow](https://github.com/akirk/cook-app/actions/workflows/deploy.yml)
+- [Create a GitHub release](https://github.com/akirk/cook-app/releases/new)
+- [Environment settings](https://github.com/akirk/cook-app/settings/environments)
 
 ## Prepare main
 
@@ -65,11 +65,6 @@ listing assets supplied from `.wordpress-org`. `RELEASING.md` is excluded from
 the shipped archive.
 
 The workflow installs production Composer dependencies with `--no-dev`.
-
-**Deployment prerequisite:** this GitHub repository is named `cookbook`, but the
-WordPress.org slug is `cook-app`. The current workflow derives `SLUG` from the
-repository name; correct it to `cook-app` before a live deployment. A successful
-version check alone does not validate this destination.
 
 Cook App also removes a newly published release and its unchanged Git tag when
 its validation job confirms a version mismatch. Fix the metadata before
