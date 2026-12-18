@@ -149,17 +149,41 @@ $page_title = __( 'Cook App', 'cook-app' );
 include __DIR__ . '/_header.php';
 
 $blummy_url = ServiceContainer::default()->imports()->blummy_url();
+$blummy_unavailable = defined( 'PLAYGROUND_AUTO_LOGIN_AS_USER' )
+    || preg_match( '/(?:^|\.)(?:wpsandbox\.wordpress\.net|playground\.wordpress\.net|my\.wordpress\.net)$/i', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+$blummy_action = '';
+if ( $blummy_url ) {
+    $blummy_action = $blummy_unavailable ? sprintf(
+        '<button type="button" class="btn blummy-link is-unavailable" aria-disabled="true" aria-haspopup="dialog" data-blummy-explanation>%s</button>',
+        esc_html__( 'Add to blummy', 'cook-app' )
+    ) : sprintf(
+        '<a class="btn blummy-link" href="%s" target="_blank" rel="noopener noreferrer" title="%s">%s</a>',
+        esc_url( $blummy_url ),
+        esc_attr__( 'Save recipes from other websites with the blummy browser extension', 'cook-app' ),
+        esc_html__( 'Add to blummy', 'cook-app' )
+    );
+}
 cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' ) : __( 'Your recipe collection', 'cook-app' ), [
     'current_section' => 'recipes',
     'subtitle'        => $cookbook_theme === 'classic' ? '' : __( 'Good food, gathered in one place.', 'cook-app' ),
-    'actions_html'    => $blummy_url ? sprintf(
-        '<a class="btn blummy-link" href="%s" target="_blank" rel="noopener noreferrer" title="%s">%s</a>',
-        esc_url( $blummy_url ),
-        esc_attr__( 'Save recipes from other websites with the Blummy browser extension', 'cook-app' ),
-        esc_html__( 'Add to Blummy', 'cook-app' )
-    ) : '',
+    'actions_html'    => $blummy_action,
 ] );
 ?>
+
+<?php if ( $blummy_url && $blummy_unavailable ) : ?>
+<dialog id="blummy-explanation" class="blummy-explanation" aria-labelledby="blummy-explanation-title">
+    <h2 id="blummy-explanation-title"><?php esc_html_e( 'blummy needs a reachable WordPress site', 'cook-app' ); ?></h2>
+    <p><?php
+        printf(
+            /* translators: %s: linked blummy name. */
+            esc_html__( '%s sends recipes directly to your WordPress site. This Playground runs inside your browser, and its sandbox address is tied to the current session. A temporary Playground also does not keep your recipes after the session ends.', 'cook-app' ),
+            '<a href="https://blummy.com/" target="_blank" rel="noopener noreferrer">blummy</a>'
+        );
+    ?></p>
+    <p><?php esc_html_e( 'my.wordpress.net keeps your recipes in this browser, but saving from blummy is not supported there yet. For now, use Cook App on a hosted WordPress site to connect blummy, or import recipe links here.', 'cook-app' ); ?></p>
+    <form method="dialog"><button type="submit" class="btn"><?php esc_html_e( 'Close', 'cook-app' ); ?></button></form>
+</dialog>
+<?php endif; ?>
 
 <form method="get" action="" class="home-search">
     <label class="screen-reader-text" for="cookbook-search"><?php esc_html_e( 'Search recipes', 'cook-app' ); ?></label>

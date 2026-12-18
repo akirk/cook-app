@@ -1,4 +1,15 @@
 (function () {
+	const blummyExplanation = document.getElementById('blummy-explanation');
+	const blummyButton = document.querySelector('[data-blummy-explanation]');
+	if (blummyButton && blummyExplanation) {
+		blummyButton.addEventListener('click', () => blummyExplanation.showModal());
+		blummyExplanation.addEventListener('click', event => {
+			if (event.target === blummyExplanation) {
+				const bounds = blummyExplanation.getBoundingClientRect();
+				if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) blummyExplanation.close();
+			}
+		});
+	}
 	document.addEventListener('click', event => {
 		const button = event.target.closest('[data-cookbook-confirm]');
 		if (button && !window.confirm(button.getAttribute('data-cookbook-confirm'))) {

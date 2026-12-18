@@ -275,6 +275,9 @@ body.cook-mode-active { overflow: hidden; }
 .page-head-main { display: grid; gap: 0.8rem; min-width: 0; }
 .page-head-main h1 { margin: 0; }
 body.wp-app-body main .page-actions .blummy-link { margin-inline-start: auto; white-space: nowrap; color: var(--accent-fg); }
+body.wp-app-body main .page-actions .blummy-link.is-unavailable { opacity: 0.55; cursor: help; }
+.blummy-explanation { max-width: 32rem; width: calc(100% - 3rem); padding: 1.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
+.blummy-explanation::backdrop { background: rgb(0 0 0 / 55%); }
 .page-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
 .soft-panel { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1rem; }
 .shopping-list { list-style: none; padding: 0; margin: 1rem 0; border-top: 1px solid var(--line); }
