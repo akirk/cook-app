@@ -16,6 +16,8 @@ if ( ! function_exists( 'cook_app_page_head' ) ) {
                 'title'        => true,
             ],
             'button' => [
+                'aria-haspopup' => true,
+                'data-blummy-explanation' => true,
                 'aria-label' => true,
                 'class'      => true,
                 'disabled'   => true,
