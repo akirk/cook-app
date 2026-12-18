@@ -107,7 +107,7 @@ wp_app_enqueue_style(
     'cook-app',
     COOK_APP_PLUGIN_URL . 'assets/cook-app.css',
     array(),
-    filemtime( dirname( __DIR__ ) . '/assets/cook-app.css' ),
+    COOK_APP_VERSION,
     'cook-app'
 );
 $cookbook_theme = apply_filters( 'cook_app_selected_theme', 'default' ) === 'classic' ? 'classic' : 'cookbook';
@@ -116,7 +116,7 @@ if ( $cookbook_theme === 'cookbook' ) {
         'cook-app-cookbook',
         COOK_APP_PLUGIN_URL . 'assets/cook-app-cookbook.css',
         array( 'cook-app' ),
-        filemtime( dirname( __DIR__ ) . '/assets/cook-app-cookbook.css' ),
+        COOK_APP_VERSION,
         'cook-app'
     );
 }

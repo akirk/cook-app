@@ -173,7 +173,7 @@ wp_app_enqueue_script(
     'cook-app-import',
     COOK_APP_PLUGIN_URL . 'assets/cook-app-import.js',
     array(),
-    filemtime( dirname( __DIR__ ) . '/assets/cook-app-import.js' ),
+    COOK_APP_VERSION,
     true,
     'cook-app'
 );
