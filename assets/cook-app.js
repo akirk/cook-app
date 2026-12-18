@@ -1,4 +1,49 @@
 (function () {
+	// PHP may see a scoped sandbox URL; identify the persistent host in the browser.
+	const personalPlaygroundOrigin = 'https://my.wordpress.net';
+	const hostOrigins = [window.location.origin];
+	if (window.location.ancestorOrigins) hostOrigins.push(...Array.from(window.location.ancestorOrigins));
+	try { hostOrigins.push(new URL(document.referrer).origin); } catch (error) { /* No referrer. */ }
+	const isPersonalPlayground = hostOrigins.includes(personalPlaygroundOrigin);
+	if (isPersonalPlayground) {
+		const handoff = personalPlaygroundOrigin + '/?myapps-i=cook-app&autoimport=1';
+		const setup = document.querySelector('[data-web-import-setup]');
+		const explanation = document.querySelector('[data-personal-playground-explanation]');
+		const connect = document.querySelector('[data-blummy-connect]');
+		const bookmarklet = document.querySelector('[data-recipe-bookmarklet]');
+		const temporaryExplanation = document.querySelector('[data-temporary-playground-explanation]');
+		if (temporaryExplanation) temporaryExplanation.hidden = true;
+		if (setup) setup.hidden = false;
+		if (explanation) explanation.hidden = false;
+		if (connect) {
+			const action = {
+				id: 'cook-app-save-recipe', name: bookmarklet ? bookmarklet.textContent.trim() : 'Save as Recipe',
+				url: handoff + '&source_url={current_url}', method: 'GET'
+			};
+			connect.href = 'https://blummy.com/#add=' + encodeURIComponent(JSON.stringify(action));
+		}
+		if (bookmarklet) bookmarklet.setAttribute('data-recipe-bookmarklet', handoff);
+	}
+	const recipeBookmarklet = document.querySelector('[data-recipe-bookmarklet]');
+	if (recipeBookmarklet) {
+		const endpoint = recipeBookmarklet.getAttribute('data-recipe-bookmarklet');
+		const separator = endpoint.includes('?') ? '&' : '?';
+		recipeBookmarklet.href = 'javascript:' + encodeURIComponent(
+			'void(window.open(' + JSON.stringify(endpoint + separator + 'source_url=') + ' + encodeURIComponent(location.href), "_blank", "noopener,noreferrer"))'
+		);
+		recipeBookmarklet.addEventListener('click', event => event.preventDefault());
+	}
+	const blummyExplanation = document.getElementById('blummy-explanation');
+	const blummyButton = document.querySelector('[data-blummy-explanation]');
+	if (blummyButton && blummyExplanation) {
+		blummyButton.addEventListener('click', () => blummyExplanation.showModal());
+		blummyExplanation.addEventListener('click', event => {
+			if (event.target === blummyExplanation) {
+				const bounds = blummyExplanation.getBoundingClientRect();
+				if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) blummyExplanation.close();
+			}
+		});
+	}
 	document.addEventListener('click', event => {
 		const button = event.target.closest('[data-cookbook-confirm]');
 		if (button && !window.confirm(button.getAttribute('data-cookbook-confirm'))) {

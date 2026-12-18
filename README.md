@@ -61,9 +61,13 @@ Recipe variations let you link adapted recipes to their originals. Use "Edit as 
 
 ### Browser extension import
 
-Choose **Add to Blummy** at the top right of your recipe collection. Review the action and allow access to your site. While signed in to WordPress in the same browser, open a recipe and choose **Save as Recipe** in [Blummy](https://blummy.com/). The page HTML goes directly to Cook App, which returns a link to the new or existing recipe. This works without Friends.
+Choose **Save recipes from the web** at the top right of your recipe collection, then **Add to blummy**. Review the action and allow access to your site. While signed in to WordPress in the same browser, open a recipe and choose **Save as Recipe** in [Blummy](https://blummy.com/). The page HTML goes directly to Cook App, which returns a link to the new or existing recipe. This works without Friends.
 
 Cook App integrates with the [Friends browser extension](https://github.com/akirk/friends-browser-extension/). After authorizing the extension for your site, use the "Save as Recipe" action on a recipe page and Cook App will import the current page HTML.
+
+On hosted WordPress sites, the same **Save recipes from the web** overlay also offers a **Save as Recipe** bookmarklet. Drag it to your bookmarks bar and use it on a recipe page to open Cook App's URL importer in a new tab without a browser extension. The bookmarklet sends the recipe URL; blummy can send the page HTML as well.
+
+On **my.wordpress.net**, both blummy and the bookmarklet open a new tab through My Apps using `?myapps-i=cook-app&autoimport=1&source_url=…`. My Apps forwards the recipe URL to Cook App, which opens its importer (or the existing recipe if it was already saved). This sends only the URL, so pages requiring a login may not import. Temporary Playground previews still show the limitation explanation.
 
 ### AI and automation
 
@@ -158,6 +162,12 @@ Yes. The text domain is `cook-app`, and a German translation is included.
 - Initial release.
 
 ## Developer Notes
+
+### Source previews and PR overrides
+
+The repository's `blueprint.json` is the installation recipe for source-based Playground previews. Cook App's GitHub source does not include Composer's `vendor/` directory, so the blueprint installs `wp-app` into that directory, writes its autoloader, and activates the app only after dependencies are ready. Keep this file in the repository and keep it in sync with runtime dependencies; replacing a WordPress.org package with a GitHub source archive alone is not sufficient.
+
+My Apps' repository-blueprint PR override flow fetches this file from the selected PR or commit, pins the app install to that commit, and retains the dependency setup alongside the catalog's migration steps. The generated PR Playground link also embeds this recipe. The normal WordPress.org release still bundles Composer dependencies.
 
 ### App URLs
 

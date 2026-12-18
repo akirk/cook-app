@@ -275,6 +275,16 @@ body.cook-mode-active { overflow: hidden; }
 .page-head-main { display: grid; gap: 0.8rem; min-width: 0; }
 .page-head-main h1 { margin: 0; }
 body.wp-app-body main .page-actions .blummy-link { margin-inline-start: auto; white-space: nowrap; color: var(--accent-fg); }
+.blummy-explanation { max-width: 32rem; width: calc(100% - 3rem); padding: 1.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
+.blummy-explanation::backdrop { background: rgb(0 0 0 / 55%); }
+.blummy-explanation h2 { margin-block-start: 0; padding-inline-end: 2rem; }
+.blummy-close-form { position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.5rem; margin: 0; }
+body.wp-app-body main .blummy-explanation .blummy-close { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--fg); font: inherit; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+body.wp-app-body main .blummy-explanation .blummy-close:hover { background: var(--secondary-bg); }
+body.wp-app-body main .blummy-explanation a.btn,
+body.wp-app-body main .blummy-explanation a.btn:visited,
+body.wp-app-body main .blummy-explanation a.btn:hover,
+body.wp-app-body main .blummy-explanation a.btn:focus { color: var(--accent-fg); }
 .page-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
 .soft-panel { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 1rem; }
 .shopping-list { list-style: none; padding: 0; margin: 1rem 0; border-top: 1px solid var(--line); }
