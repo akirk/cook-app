@@ -61,7 +61,7 @@ Recipe variations let you link adapted recipes to their originals. Use "Edit as 
 
 ### Browser extension import
 
-Choose **Save recipes from other websites** at the top right of your recipe collection, then **Connect blummy**. Review the action and allow access to your site. While signed in to WordPress in the same browser, open a recipe and choose **Save as Recipe** in [Blummy](https://blummy.com/). The page HTML goes directly to Cook App, which returns a link to the new or existing recipe. This works without Friends.
+Choose **Save recipes from the web** at the top right of your recipe collection, then **Connect blummy**. Review the action and allow access to your site. While signed in to WordPress in the same browser, open a recipe and choose **Save as Recipe** in [Blummy](https://blummy.com/). The page HTML goes directly to Cook App, which returns a link to the new or existing recipe. This works without Friends.
 
 Cook App integrates with the [Friends browser extension](https://github.com/akirk/friends-browser-extension/). After authorizing the extension for your site, use the "Save as Recipe" action on a recipe page and Cook App will import the current page HTML.
 

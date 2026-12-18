@@ -155,7 +155,7 @@ $blummy_action = '';
 if ( $blummy_url ) {
     $blummy_action = sprintf(
         '<button type="button" class="btn blummy-link" aria-haspopup="dialog" data-blummy-explanation>%s</button>',
-        esc_html__( 'Save recipes from other websites', 'cook-app' )
+        esc_html__( 'Save recipes from the web', 'cook-app' )
     );
 }
 cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' ) : __( 'Your recipe collection', 'cook-app' ), [
@@ -167,7 +167,7 @@ cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' )
 
 <?php if ( $blummy_url ) : ?>
 <dialog id="blummy-explanation" class="blummy-explanation" aria-labelledby="blummy-explanation-title">
-    <h2 id="blummy-explanation-title"><?php esc_html_e( 'Save recipes from other websites', 'cook-app' ); ?></h2>
+    <h2 id="blummy-explanation-title"><?php esc_html_e( 'Save recipes from the web', 'cook-app' ); ?></h2>
     <p><?php
         printf(
             /* translators: %s: linked blummy name. */
