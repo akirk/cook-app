@@ -1,4 +1,13 @@
 (function () {
+	const recipeBookmarklet = document.querySelector('[data-recipe-bookmarklet]');
+	if (recipeBookmarklet) {
+		const endpoint = recipeBookmarklet.getAttribute('data-recipe-bookmarklet');
+		const separator = endpoint.includes('?') ? '&' : '?';
+		recipeBookmarklet.href = 'javascript:' + encodeURIComponent(
+			'void(window.open(' + JSON.stringify(endpoint + separator + 'source_url=') + ' + encodeURIComponent(location.href), "_blank", "noopener,noreferrer"))'
+		);
+		recipeBookmarklet.addEventListener('click', event => event.preventDefault());
+	}
 	const blummyExplanation = document.getElementById('blummy-explanation');
 	const blummyButton = document.querySelector('[data-blummy-explanation]');
 	if (blummyButton && blummyExplanation) {

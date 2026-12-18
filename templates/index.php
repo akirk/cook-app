@@ -171,7 +171,7 @@ cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' )
     <p><?php
         printf(
             /* translators: %s: linked blummy name. */
-            esc_html__( '%s is a browser extension that sends recipes from other websites directly to Cook App. Connect it to your site, then choose Save as Recipe in blummy while viewing a recipe. Stay signed in to WordPress in the same browser.', 'cook-app' ),
+            esc_html__( 'You can use %s, a browser extension, to send a recipe from the web to your collection.', 'cook-app' ),
             '<a href="https://blummy.com/" target="_blank" rel="noopener noreferrer">blummy</a>'
         );
     ?></p>
@@ -179,7 +179,11 @@ cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' )
     <p><?php esc_html_e( 'This Playground runs inside your browser, and its sandbox address is tied to the current session. A temporary Playground also does not keep your recipes after the session ends.', 'cook-app' ); ?></p>
     <p><?php esc_html_e( 'my.wordpress.net keeps your recipes in this browser, but saving from blummy is not supported there yet. For now, use Cook App on a hosted WordPress site to connect blummy, or import recipe links here.', 'cook-app' ); ?></p>
     <?php else : ?>
-    <p><a class="btn" href="<?php echo esc_url( $blummy_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Connect blummy', 'cook-app' ); ?></a></p>
+    <p><?php esc_html_e( 'Use the button below to add the action to blummy. Then, when you are on a recipe you want to collect, choose “Save as Recipe” in blummy. Stay signed in to WordPress in the same browser.', 'cook-app' ); ?></p>
+    <p><a class="btn" href="<?php echo esc_url( $blummy_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Add to blummy', 'cook-app' ); ?></a></p>
+    <h3><?php esc_html_e( 'Or use a bookmarklet', 'cook-app' ); ?></h3>
+    <p><?php esc_html_e( 'Drag this bookmarklet to your bookmarks bar, then click it when you are on a recipe you want to collect. It opens Cook App in a new tab to import the recipe link. No browser extension is needed.', 'cook-app' ); ?></p>
+    <p><a class="btn" href="<?php echo esc_url( home_url( '/cook-app/import' ) ); ?>" data-recipe-bookmarklet="<?php echo esc_url( add_query_arg( 'autoimport', '1', home_url( '/cook-app/import' ) ) ); ?>" draggable="true"><?php esc_html_e( 'Save as Recipe', 'cook-app' ); ?></a></p>
     <?php endif; ?>
     <form method="dialog"><button type="submit" class="btn"><?php esc_html_e( 'Close', 'cook-app' ); ?></button></form>
 </dialog>
