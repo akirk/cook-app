@@ -334,7 +334,7 @@ wp_app_enqueue_script(
     'cook-app-planner',
     COOK_APP_PLUGIN_URL . 'assets/cook-app-planner.js',
     array(),
-    filemtime( dirname( __DIR__ ) . '/assets/cook-app-planner.js' ),
+    COOK_APP_VERSION,
     true,
     'cook-app'
 );

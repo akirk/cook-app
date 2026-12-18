@@ -12,14 +12,14 @@ if (count($args) !== 1 || !preg_match('/^[0-9]+\.[0-9]+\.[0-9]+$/D', $version)) 
 }
 chdir(dirname(__DIR__));
 $patterns = [
-    'cook-app.php' => '/^(\s*\*\s*Version:[ \t]*)([^\r\n]+)$/m',
+    'cook-app.php' => "/^(\\s*\\*\\s*Version:[ \\t]*|define\\( 'COOK_APP_VERSION', ')([0-9]+\\.[0-9]+\\.[0-9]+)/m",
     'README.md' => '/^(- Stable tag:[ \t]*)([^\r\n]+)$/m',
 ];
 $updates = [];
 foreach ($patterns as $path => $pattern) {
     $contents = file_get_contents($path);
-    if ($contents === false || preg_match_all($pattern, $contents, $matches) !== 1) {
-        fwrite(STDERR, "Expected exactly one version field in {$path}.\n");
+    if ($contents === false || preg_match_all($pattern, $contents, $matches) !== ($path === 'cook-app.php' ? 2 : 1)) {
+        fwrite(STDERR, "Unexpected number of version fields in {$path}.\n");
         exit(1);
     }
     $current = trim($matches[2][0]);

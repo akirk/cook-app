@@ -8,7 +8,7 @@ wp_app_enqueue_script(
     'cook-app',
     COOK_APP_PLUGIN_URL . 'assets/cook-app.js',
     array(),
-    filemtime( dirname( __DIR__ ) . '/assets/cook-app.js' ),
+    COOK_APP_VERSION,
     true,
     'cook-app'
 );

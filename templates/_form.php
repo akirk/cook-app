@@ -325,7 +325,7 @@ wp_app_enqueue_script(
     'cook-app-form',
     COOK_APP_PLUGIN_URL . 'assets/cook-app-form.js',
     array(),
-    filemtime( dirname( __DIR__ ) . '/assets/cook-app-form.js' ),
+    COOK_APP_VERSION,
     true,
     'cook-app'
 );

@@ -8,9 +8,10 @@ function read_version($path, $pattern) {
     return trim($matches[1]);
 }
 $plugin_version = read_version('cook-app.php', '/^\s*\*\s*Version:\s*([^\r\n]+)$/m');
+$asset_version = read_version('cook-app.php', "/define\\( 'COOK_APP_VERSION', '([^']+)' \\);/");
 $stable_tag = read_version('README.md', '/^- Stable tag:\s*([^\r\n]+)$/m');
-if ($plugin_version !== $stable_tag) {
-    fwrite(STDERR, "Version mismatch: cook-app.php={$plugin_version}, README.md Stable tag={$stable_tag}. Update both before releasing.\n");
+if ($plugin_version !== $stable_tag || $plugin_version !== $asset_version) {
+    fwrite(STDERR, "Version mismatch: cook-app.php={$plugin_version}, README.md Stable tag={$stable_tag}. COOK_APP_VERSION={$asset_version}. Update all versions before releasing.\n");
     exit(2);
 }
 $release_tag = getenv('RELEASE_TAG');
