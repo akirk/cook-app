@@ -44,3 +44,5 @@ demo.json export-ignore
 
 # Local asset generation tools
 scripts export-ignore
+
+RELEASING.md export-ignore
