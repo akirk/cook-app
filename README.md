@@ -67,6 +67,8 @@ Cook App integrates with the [Friends browser extension](https://github.com/akir
 
 On hosted WordPress sites, the same **Save recipes from the web** overlay also offers a **Save as Recipe** bookmarklet. Drag it to your bookmarks bar and use it on a recipe page to open Cook App's URL importer in a new tab without a browser extension. The bookmarklet sends the recipe URL; blummy can send the page HTML as well.
 
+On **my.wordpress.net**, both blummy and the bookmarklet open a new tab through My Apps using `?myapps-i=cook-app&autoimport=1&source_url=…`. My Apps forwards the recipe URL to Cook App, which opens its importer (or the existing recipe if it was already saved). This sends only the URL, so pages requiring a login may not import. Temporary Playground previews still show the limitation explanation.
+
 ### AI and automation
 
 When the WordPress Abilities API is available, Cook App registers abilities for recipes, week plans, and managing ingredients, categories, cuisines, and tags. This allows compatible AI assistants and automations to work with your saved recipes in a structured way.

@@ -1,4 +1,29 @@
 (function () {
+	// PHP may see a scoped sandbox URL; identify the persistent host in the browser.
+	const personalPlaygroundOrigin = 'https://my.wordpress.net';
+	const hostOrigins = [window.location.origin];
+	if (window.location.ancestorOrigins) hostOrigins.push(...Array.from(window.location.ancestorOrigins));
+	try { hostOrigins.push(new URL(document.referrer).origin); } catch (error) { /* No referrer. */ }
+	const isPersonalPlayground = hostOrigins.includes(personalPlaygroundOrigin);
+	if (isPersonalPlayground) {
+		const handoff = personalPlaygroundOrigin + '/?myapps-i=cook-app&autoimport=1';
+		const setup = document.querySelector('[data-web-import-setup]');
+		const explanation = document.querySelector('[data-personal-playground-explanation]');
+		const connect = document.querySelector('[data-blummy-connect]');
+		const bookmarklet = document.querySelector('[data-recipe-bookmarklet]');
+		const temporaryExplanation = document.querySelector('[data-temporary-playground-explanation]');
+		if (temporaryExplanation) temporaryExplanation.hidden = true;
+		if (setup) setup.hidden = false;
+		if (explanation) explanation.hidden = false;
+		if (connect) {
+			const action = {
+				id: 'cook-app-save-recipe', name: bookmarklet ? bookmarklet.textContent.trim() : 'Save as Recipe',
+				url: handoff + '&source_url={current_url}', method: 'GET'
+			};
+			connect.href = 'https://blummy.com/#add=' + encodeURIComponent(JSON.stringify(action));
+		}
+		if (bookmarklet) bookmarklet.setAttribute('data-recipe-bookmarklet', handoff);
+	}
 	const recipeBookmarklet = document.querySelector('[data-recipe-bookmarklet]');
 	if (recipeBookmarklet) {
 		const endpoint = recipeBookmarklet.getAttribute('data-recipe-bookmarklet');
