@@ -160,14 +160,15 @@ $blummy_unavailable = defined( 'PLAYGROUND_AUTO_LOGIN_AS_USER' )
 $blummy_action = '';
 if ( $blummy_url ) {
     $blummy_action = sprintf(
-        '<button type="button" class="btn blummy-link" aria-haspopup="dialog" data-blummy-explanation>%s</button>',
+        '<a href="%s" aria-haspopup="dialog" data-blummy-explanation>%s</a>',
+        esc_url( home_url( '/cook-app/import' ) ),
         esc_html__( 'Save recipes from the web', 'cook-app' )
     );
 }
 cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' ) : __( 'Your recipe collection', 'cook-app' ), [
     'current_section' => 'recipes',
     'subtitle'        => $cookbook_theme === 'classic' ? '' : __( 'Good food, gathered in one place.', 'cook-app' ),
-    'actions_html'    => $blummy_action,
+    'nav_html'        => $blummy_action,
 ] );
 ?>
 

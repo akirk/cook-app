@@ -3,7 +3,7 @@
  * Plugin Name: Cook App
  * Plugin URI: https://wpapps.kirk.at/apps/cook-app/
  * Description: A personal cookbook for WordPress: store, import, categorize, scale, plan and shop from your own recipes.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Alex Kirk
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'COOK_APP_VERSION', '1.2.0' );
+define( 'COOK_APP_VERSION', '1.2.1' );
 
 define( 'COOK_APP_PLUGIN_FILE', __FILE__ );
 define( 'COOK_APP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
