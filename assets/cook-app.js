@@ -36,7 +36,10 @@
 	const blummyExplanation = document.getElementById('blummy-explanation');
 	const blummyButton = document.querySelector('[data-blummy-explanation]');
 	if (blummyButton && blummyExplanation) {
-		blummyButton.addEventListener('click', () => blummyExplanation.showModal());
+		blummyButton.addEventListener('click', event => {
+			event.preventDefault();
+			blummyExplanation.showModal();
+		});
 		blummyExplanation.addEventListener('click', event => {
 			if (event.target === blummyExplanation) {
 				const bounds = blummyExplanation.getBoundingClientRect();

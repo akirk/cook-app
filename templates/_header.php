@@ -8,8 +8,10 @@ if ( ! function_exists( 'cook_app_page_head' ) ) {
         return [
             'a'      => [
                 'aria-current' => true,
+                'aria-haspopup' => true,
                 'aria-label'   => true,
                 'class'        => true,
+                'data-blummy-explanation' => true,
                 'href'         => true,
                 'rel'          => true,
                 'target'       => true,
@@ -44,6 +46,7 @@ if ( ! function_exists( 'cook_app_page_head' ) ) {
      *     @type string $current_section Current section key: shopping, planner, cooked, ingredients.
      *     @type string $subtitle        Plain subtitle text.
      *     @type string $actions_html    Rendered action controls filtered against a small allow-list.
+     *     @type string $nav_html        Additional navigation links filtered against the same allow-list.
      *     @type bool   $nav             Whether to show section navigation. Default true.
      * }
      */
@@ -52,6 +55,7 @@ if ( ! function_exists( 'cook_app_page_head' ) ) {
         $current_section = isset( $args['current_section'] ) ? (string) $args['current_section'] : '';
         $subtitle = isset( $args['subtitle'] ) ? (string) $args['subtitle'] : '';
         $actions_html = isset( $args['actions_html'] ) ? (string) $args['actions_html'] : '';
+        $nav_html = isset( $args['nav_html'] ) ? (string) $args['nav_html'] : '';
         $sections = [
             'recipes'     => [
                 'label' => __( 'Recipes', 'cook-app' ),
@@ -86,6 +90,7 @@ if ( ! function_exists( 'cook_app_page_head' ) ) {
                                 <?php echo esc_html( $section['label'] ); ?>
                             </a>
                         <?php endforeach; ?>
+                        <?php echo wp_kses( $nav_html, cook_app_page_actions_allowed_html() ); ?>
                     </nav>
                 <?php endif; ?>
                 <?php if ( $subtitle !== '' ) : ?>
