@@ -43,13 +43,25 @@ if ( $search !== '' && preg_match( '~^https?://~i', $search ) && filter_var( $se
 
 $is_searching = $search !== '';
 
-$recipes = get_posts( [
+$recipe_category = isset( $recipe_category ) ? $recipe_category : null;
+$collection_url = $recipe_category
+    ? home_url( '/cook-app/category/' . $recipe_category->slug )
+    : home_url( '/cook-app/' );
+
+$recipe_query = [
     'post_type'      => App::POST_TYPE,
     'post_status'    => 'publish',
     'posts_per_page' => -1,
     'orderby'        => 'title',
     'order'          => 'ASC',
-] );
+];
+if ( $recipe_category ) {
+    // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Filter the recipe collection by the selected category.
+    $recipe_query['tax_query'] = [
+        [ 'taxonomy' => App::TAX_CATEGORY, 'field' => 'term_id', 'terms' => $recipe_category->term_id ],
+    ];
+}
+$recipes = get_posts( $recipe_query );
 
 if ( $is_searching ) {
     $needle = mb_strtolower( $search );
@@ -144,14 +156,14 @@ $view_query_args = [];
 if ( $search !== '' ) {
     $view_query_args['s'] = $search;
 }
-$images_view_url = add_query_arg( array_merge( $view_query_args, [ 'view' => 'images' ] ), home_url( '/cook-app/' ) );
-$compact_view_url = add_query_arg( array_merge( $view_query_args, [ 'view' => 'compact' ] ), home_url( '/cook-app/' ) );
-$recent_view_url = add_query_arg( array_merge( $view_query_args, [ 'view' => 'recent' ] ), home_url( '/cook-app/' ) );
+$images_view_url = add_query_arg( array_merge( $view_query_args, [ 'view' => 'images' ] ), $collection_url );
+$compact_view_url = add_query_arg( array_merge( $view_query_args, [ 'view' => 'compact' ] ), $collection_url );
+$recent_view_url = add_query_arg( array_merge( $view_query_args, [ 'view' => 'recent' ] ), $collection_url );
 $new_recipe_url = $search !== ''
     ? add_query_arg( 'title', $search, home_url( '/cook-app/new' ) )
     : home_url( '/cook-app/new' );
 
-$page_title = __( 'Cook App', 'cook-app' );
+$page_title = $recipe_category ? $recipe_category->name : __( 'Cook App', 'cook-app' );
 include __DIR__ . '/_header.php';
 
 $blummy_url = ServiceContainer::default()->imports()->blummy_url();
@@ -165,7 +177,7 @@ if ( $blummy_url ) {
         esc_html__( 'Save recipes from the web', 'cook-app' )
     );
 }
-cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' ) : __( 'Your recipe collection', 'cook-app' ), [
+cook_app_page_head( $recipe_category ? $recipe_category->name : ( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' ) : __( 'Your recipe collection', 'cook-app' ) ), [
     'current_section' => 'recipes',
     'subtitle'        => $cookbook_theme === 'classic' ? '' : __( 'Good food, gathered in one place.', 'cook-app' ),
     'nav_html'        => $blummy_action,
@@ -234,11 +246,12 @@ cook_app_page_head( $cookbook_theme === 'classic' ? __( 'Cook App', 'cook-app' )
         </section>
     <?php endif; ?>
 <?php endif; ?>
-<?php if ( ! is_wp_error( $categories ) && $categories ) : ?>
-    <div class="toolbar">
+<?php if ( ! is_wp_error( $categories ) && ( $categories || $recipe_category ) ) : ?>
+    <div class="toolbar recipe-categories">
         <strong><?php esc_html_e( 'Categories:', 'cook-app' ); ?></strong>
+        <a class="badge" href="<?php echo esc_url( add_query_arg( array_merge( $view_query_args, [ 'view' => $view ] ), home_url( '/cook-app/' ) ) ); ?>"<?php echo ! $recipe_category ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'All', 'cook-app' ); ?></a>
         <?php foreach ( $categories as $cat ) : ?>
-            <a class="badge" href="<?php echo esc_url( home_url( '/cook-app/category/' . $cat->slug ) ); ?>">
+            <a class="badge" href="<?php echo esc_url( home_url( '/cook-app/category/' . $cat->slug ) ); ?>"<?php echo $recipe_category && $recipe_category->term_id === $cat->term_id ? ' aria-current="page"' : ''; ?>>
                 <?php echo esc_html( $cat->name ); ?> (<?php echo (int) $cat->count; ?>)
             </a>
         <?php endforeach; ?>
