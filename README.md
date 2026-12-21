@@ -139,6 +139,11 @@ Yes. The text domain is `cook-app`, and a German translation is included.
 
 ## Changelog
 
+### 1.2.1
+- Add a Cook tonight action for blummy to save recipes and plan them for dinner on a chosen date.
+- Move Save recipes from the web into the navigation.
+- Use the shared recipe collection view for category pages.
+
 ### 1.2.0
 - Add a configurable My Apps cookbook widget with latest, random, not recently cooked, and today's planned meal options, category filtering, and shuffle.
 - Show upcoming planned meals in My Apps.
