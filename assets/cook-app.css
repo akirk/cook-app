@@ -275,7 +275,10 @@ body.cook-mode-active { overflow: hidden; }
 .page-head { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
 .page-head-main { display: grid; gap: 0.8rem; min-width: 0; }
 .page-head-main h1 { margin: 0; }
-.blummy-explanation { max-width: 32rem; width: calc(100% - 3rem); padding: 1.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
+.blummy-explanation { max-width: 40rem; width: calc(100% - 3rem); padding: 1.5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--fg); }
+.blummy-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.75rem; margin-block: 1rem; }
+body.wp-app-body main .blummy-actions > a.btn { display: block; box-sizing: border-box; max-width: 100%; margin: 0; line-height: 1.5; text-align: center; overflow-wrap: anywhere; }
+body.wp-app-body main .blummy-actions > a.btn[hidden] { display: none; }
 .blummy-explanation::backdrop { background: rgb(0 0 0 / 55%); }
 .blummy-explanation h2 { margin-block-start: 0; padding-inline-end: 2rem; }
 .blummy-close-form { position: absolute; inset-block-start: 0.5rem; inset-inline-end: 0.5rem; margin: 0; }

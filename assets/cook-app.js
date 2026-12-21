@@ -6,6 +6,8 @@
 	try { hostOrigins.push(new URL(document.referrer).origin); } catch (error) { /* No referrer. */ }
 	const isPersonalPlayground = hostOrigins.includes(personalPlaygroundOrigin);
 	if (isPersonalPlayground) {
+		const cookTonight = document.querySelector('[data-blummy-cook-tonight]');
+		if (cookTonight) cookTonight.hidden = true;
 		const handoff = personalPlaygroundOrigin + '/?myapps-i=cook-app&autoimport=1';
 		const setup = document.querySelector('[data-web-import-setup]');
 		const explanation = document.querySelector('[data-personal-playground-explanation]');

@@ -42,6 +42,27 @@ class ImportServiceTest extends TestCase {
         }
     }
 
+    public function test_cook_tonight_rejects_an_invalid_date_before_importing(): void {
+        $imports = ( new ServiceContainer() )->imports();
+        $caps = $GLOBALS['cook_app_test_user_caps'] ?? [];
+        $logged_in = $GLOBALS['cook_app_test_user_logged_in'] ?? false;
+        $post = $_POST;
+        try {
+            $GLOBALS['cook_app_test_user_logged_in'] = true;
+            $GLOBALS['cook_app_test_user_caps'] = [ 'edit_posts' => true ];
+            $action = json_decode( rawurldecode( explode( '#add=', $imports->blummy_url( true ) )[1] ), true );
+            $_POST = $action['fields'] + [ 'date' => '2026-02-30' ];
+            $this->expectException( RuntimeException::class );
+            $this->expectExceptionCode( 400 );
+            $this->expectExceptionMessage( 'Choose a dinner date.' );
+            $imports->ajax_blummy_save();
+        } finally {
+            $_POST = $post;
+            $GLOBALS['cook_app_test_user_caps'] = $caps;
+            $GLOBALS['cook_app_test_user_logged_in'] = $logged_in;
+        }
+    }
+
     public function test_bundled_parser_registers_through_parser_hook(): void {
         $imports = ( new ReflectionClass( ImportService::class ) )->newInstanceWithoutConstructor();
 
