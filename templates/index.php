@@ -203,6 +203,11 @@ cook_app_page_head( $recipe_category ? $recipe_category->name : ( $cookbook_them
     <p data-personal-playground-explanation hidden><?php esc_html_e( 'Saving opens my.wordpress.net in a new tab and imports the recipe link through My Apps. It sends the link rather than the page HTML, so recipes that require a login may not import.', 'cook-app' ); ?></p>
     <p><?php esc_html_e( 'Use the button below to add the action to blummy. Then, when you are on a recipe you want to collect, choose “Save as Recipe” in blummy. Stay signed in to WordPress in the same browser.', 'cook-app' ); ?></p>
     <p><a class="btn" data-blummy-connect href="<?php echo esc_url( $blummy_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Add to blummy', 'cook-app' ); ?></a></p>
+    <div data-blummy-cook-tonight>
+    <h3><?php esc_html_e( 'Cook tonight', 'cook-app' ); ?></h3>
+    <p><?php esc_html_e( 'Save a recipe and put it on your meal planner for dinner. The date defaults to today. An existing dinner will not be replaced. Requires blummy 1.1.0 or later.', 'cook-app' ); ?></p>
+    <p><a class="btn" href="<?php echo esc_url( ServiceContainer::default()->imports()->blummy_url( true ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Add Cook tonight to blummy', 'cook-app' ); ?></a></p>
+    </div>
     <h3><?php esc_html_e( 'Or use a bookmarklet', 'cook-app' ); ?></h3>
     <p><?php esc_html_e( 'Drag this bookmarklet to your bookmarks bar, then click it when you are on a recipe you want to collect. It opens Cook App in a new tab to import the recipe link. No browser extension is needed.', 'cook-app' ); ?></p>
     <p><a class="btn" href="<?php echo esc_url( home_url( '/cook-app/import' ) ); ?>" data-recipe-bookmarklet="<?php echo esc_url( add_query_arg( 'autoimport', '1', home_url( '/cook-app/import' ) ) ); ?>" draggable="true"><?php esc_html_e( 'Save as Recipe', 'cook-app' ); ?></a></p>

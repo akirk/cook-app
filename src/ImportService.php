@@ -285,7 +285,7 @@ class ImportService extends AbstractService {
         return wp_hash( 'cook_app_blummy_save:' . get_current_blog_id() . ':' . get_current_user_id(), 'nonce' );
     }
 
-    public function blummy_url(): string {
+    public function blummy_url( bool $cook_tonight = false ): string {
         if ( ! current_user_can( 'edit_posts' ) ) {
             return '';
         }
@@ -293,6 +293,14 @@ class ImportService extends AbstractService {
             admin_url( 'admin-ajax.php' ),
             [ 'action' => 'cook_app_blummy_save', 'signature' => $this->blummy_signature() ]
         );
+        if ( $cook_tonight ) {
+            $action['id'] = 'cook-app-cook-tonight';
+            $action['name'] = __( 'Cook tonight', 'cook-app' );
+            $action['fields']['plan_dinner'] = '1';
+            $action['inputs'] = [
+                [ 'name' => 'date', 'label' => __( 'Dinner date', 'cook-app' ), 'type' => 'date', 'default' => 'today', 'required' => true ],
+            ];
+        }
         return 'https://blummy.com/#add=' . rawurlencode( wp_json_encode( $action ) );
     }
 
@@ -306,8 +314,18 @@ class ImportService extends AbstractService {
             wp_send_json( [ 'success' => false, 'message' => __( 'Open your recipe collection and choose Add to Blummy again.', 'cook-app' ) ], 403 );
         }
 
+        $date = '';
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Signature checked above.
+        if ( isset( $_POST['plan_dinner'] ) && $_POST['plan_dinner'] === '1' ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Signature checked above.
+            $date = isset( $_POST['date'] ) && is_string( $_POST['date'] ) ? sanitize_text_field( wp_unslash( $_POST['date'] ) ) : '';
+            $parsed_date = \DateTimeImmutable::createFromFormat( '!Y-m-d', $date );
+            if ( ! $parsed_date || $parsed_date->format( 'Y-m-d' ) !== $date ) {
+                wp_send_json( [ 'success' => false, 'message' => __( 'Choose a dinner date. Cook tonight requires Blummy 1.1.0 or later.', 'cook-app' ) ], 400 );
+            }
+        }
         // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Signature checked above. The importer handles the URL and raw page HTML.
-        $result = $this->save_extension_capture( wp_unslash( $_POST['url'] ?? '' ), wp_unslash( $_POST['html'] ?? '' ) );
+        $result = $this->save_extension_capture( wp_unslash( $_POST['url'] ?? '' ), wp_unslash( $_POST['html'] ?? '' ), $date );
         if ( is_wp_error( $result ) ) {
             wp_send_json( [ 'success' => false, 'message' => $result->get_error_message() ], $result->get_error_data()['status'] ?? 400 );
         }
@@ -323,7 +341,7 @@ class ImportService extends AbstractService {
         return $this->save_extension_capture( wp_unslash( $request->get_param( 'url' ) ), wp_unslash( $request->get_param( 'html' ) ) );
     }
 
-    private function save_extension_capture( $url, $html ) {
+    private function save_extension_capture( $url, $html, string $dinner_date = '' ) {
         if ( ! current_user_can( 'edit_posts' ) ) {
             return new \WP_Error(
                 'cookbook_extension_not_allowed',
@@ -336,30 +354,46 @@ class ImportService extends AbstractService {
         // Importer::from_html needs the original page markup to extract JSON-LD.
         $html = (string) $html;
         $existing = $url !== '' ? $this->services->recipes()->find_recipe_by_source_url( $url ) : null;
-        if ( $existing ) {
-            return [
-                'success'    => true,
-                'created'    => false,
-                'message'    => __( 'This recipe is already saved.', 'cook-app' ),
-                'url'        => home_url( '/' . $this->get_url_path() . '/recipe/' . $existing->ID ),
-                'edit_url'   => home_url( '/' . $this->get_url_path() . '/recipe/' . $existing->ID . '/edit' ),
-                'link_label' => __( 'View recipe', 'cook-app' ),
-            ];
-        }
-
-        $post_id = $this->import_recipe( $url, '', '', $html );
+        $post_id = $existing ? $existing->ID : $this->import_recipe( $url, '', '', $html );
         if ( is_wp_error( $post_id ) ) {
             return $post_id;
         }
 
-        return [
+        $result = [
             'success'    => true,
-            'created'    => true,
-            'message'    => __( 'Recipe saved.', 'cook-app' ),
+            'created'    => ! $existing,
+            'message'    => $existing ? __( 'This recipe is already saved.', 'cook-app' ) : __( 'Recipe saved.', 'cook-app' ),
             'url'        => home_url( '/' . $this->get_url_path() . '/recipe/' . $post_id ),
             'edit_url'   => home_url( '/' . $this->get_url_path() . '/recipe/' . $post_id . '/edit' ),
             'link_label' => __( 'View recipe', 'cook-app' ),
         ];
+        if ( $dinner_date !== '' ) {
+            $planner = $this->services->planner();
+            $week_start = $planner->normalize_week_start( $dinner_date );
+            $plan_id = $planner->get_user_week_plan_id( $week_start );
+            $result['url'] = add_query_arg( 'week', $week_start, home_url( '/' . $this->get_url_path() . '/planner' ) );
+            unset( $result['edit_url'] );
+            $result['link_label'] = __( 'Open meal planner', 'cook-app' );
+            if ( ! $plan_id ) {
+                $result['success'] = false;
+                $result['message'] = __( 'Recipe saved, but the meal plan could not be created. Try again.', 'cook-app' );
+                return $result;
+            }
+            $meals = $planner->get_week_meals( $plan_id );
+            if ( ! empty( $meals[ $dinner_date ]['dinner'] ) && (int) $meals[ $dinner_date ]['dinner'] !== (int) $post_id ) {
+                $result['message'] = __( 'Recipe saved. Dinner is already planned for this date. Open the meal planner to change it.', 'cook-app' );
+                return $result;
+            }
+            $meals[ $dinner_date ]['dinner'] = (int) $post_id;
+            update_post_meta( $plan_id, App::META_WEEK_MEALS, $meals );
+            if ( $planner->get_week_meals( $plan_id ) !== $meals ) {
+                $result['success'] = false;
+                $result['message'] = __( 'Recipe saved, but dinner could not be planned. Try again.', 'cook-app' );
+                return $result;
+            }
+            $result['message'] = __( 'Recipe saved and planned for dinner.', 'cook-app' );
+        }
+        return $result;
     }
 
     public function ajax_lookup_source_url(): void {

@@ -63,6 +63,8 @@ Recipe variations let you link adapted recipes to their originals. Use "Edit as 
 
 Choose **Save recipes from the web** at the top right of your recipe collection, then **Add to blummy**. Review the action and allow access to your site. While signed in to WordPress in the same browser, open a recipe and choose **Save as Recipe** in [Blummy](https://blummy.com/). The page HTML goes directly to Cook App, which returns a link to the new or existing recipe. This works without Friends.
 
+With blummy 1.1.0 or later, hosted WordPress sites also offer **Add Cook tonight to blummy**. This separate action saves the recipe and adds it to the meal planner as dinner, with the date defaulting to today in your browser. You can change the date before sending. Already-saved recipes can also be planned. If dinner is occupied, the action keeps it and offers a link to the planner.
+
 Cook App integrates with the [Friends browser extension](https://github.com/akirk/friends-browser-extension/). After authorizing the extension for your site, use the "Save as Recipe" action on a recipe page and Cook App will import the current page HTML.
 
 On hosted WordPress sites, the same **Save recipes from the web** overlay also offers a **Save as Recipe** bookmarklet. Drag it to your bookmarks bar and use it on a recipe page to open Cook App's URL importer in a new tab without a browser extension. The bookmarklet sends the recipe URL; blummy can send the page HTML as well.
