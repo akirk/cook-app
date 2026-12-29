@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Small shared form/render helpers for the personal food module. */
 function cook_app_food_form( string $operation, int $id = 0, string $date = '' ): void {
     ?>
-    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="food-form">
+    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="food-form"<?php echo $operation === 'save_food' ? ' enctype="multipart/form-data"' : ''; ?>>
         <?php wp_nonce_field( 'cookbook_food_tracking' ); ?>
         <input type="hidden" name="action" value="cookbook_food_tracking">
         <input type="hidden" name="operation" value="<?php echo esc_attr( $operation ); ?>">
@@ -21,7 +21,7 @@ function cook_app_food_nutrition_fields( array $values ): void {
     ?>
     <div class="food-nutrition-fields">
         <?php foreach ( $service->fields() as $key => $label ) : ?>
-            <label><?php echo esc_html( $label ); ?>
+            <label<?php echo in_array( $key, [ 'saturated_fat', 'sugar' ], true ) ? ' class="food-subnutrient"' : ''; ?>><?php echo esc_html( $label ); ?>
                 <input type="text" inputmode="decimal" name="food[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $values[ $key ] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Unknown', 'cook-app' ); ?>">
             </label>
         <?php endforeach; ?>
@@ -33,7 +33,7 @@ function cook_app_food_summary( array $totals ): void {
     $fields = \CookApp\ServiceContainer::default()->foodTracking()->fields();
     ?>
     <dl class="food-totals">
-        <?php foreach ( [ 'calories', 'fat', 'carbs', 'protein' ] as $key ) : ?>
+        <?php foreach ( [ 'calories', 'fat', 'saturated_fat', 'carbs', 'sugar', 'protein', 'fiber', 'salt' ] as $key ) : ?>
             <div><dt><?php echo esc_html( $fields[ $key ] ); ?></dt>
                 <dd><?php echo esc_html( number_format_i18n( $totals['values'][ $key ], 1 ) ); ?><?php if ( $totals['missing'][ $key ] ) : ?> <span class="help"><?php esc_html_e( '(incomplete)', 'cook-app' ); ?></span><?php endif; ?></dd>
             </div>

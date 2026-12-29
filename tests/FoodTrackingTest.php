@@ -11,7 +11,7 @@ class FoodTrackingTest extends TestCase {
         $this->assertSame( '400', $food['serving'] );
         $tracking = ( new ServiceContainer() )->foodTracking();
         $nutrition = $tracking->nutrition( $food );
-        $this->assertSame( [ 'calories' => 312.0, 'fat' => 8.4, 'carbs' => 33.2, 'protein' => 22.4, 'fiber' => null, 'sugar' => null, 'salt' => null ], $tracking->scale( $nutrition, 0.5 ) );
+        $this->assertSame( [ 'calories' => 312.0, 'fat' => 8.4, 'saturated_fat' => null, 'carbs' => 33.2, 'sugar' => null, 'protein' => 22.4, 'fiber' => null, 'salt' => null ], $tracking->scale( $nutrition, 0.5 ) );
         $totals = $tracking->totals( [
             [ 'nutrition' => $nutrition, 'quantity' => 1.0 ],
             [ 'nutrition' => $tracking->nutrition( [ 'calories' => '', 'fat' => '0', 'protein' => '3,5' ] ), 'quantity' => 2.0 ],

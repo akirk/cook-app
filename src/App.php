@@ -350,6 +350,8 @@ class App extends BaseApp {
         $this->app->route( 'shopping-list' );
         $this->app->route( 'planner' );
         $this->app->route( 'foods' );
+        $this->app->route( 'foods/new', 'food-edit.php' );
+        $this->app->route( 'foods/{id}/edit', 'food-edit.php' );
         $this->app->route( 'diary' );
         $this->app->route( 'cooked' );
         $this->app->route( 'by-ingredients' );

@@ -45,10 +45,15 @@ h2 { margin: 1.5rem 0 0.5rem; font-size: 1.3rem; border-bottom: 1px solid var(--
 .toolbar .spacer { flex: 1; }
 .btn, button.btn, input[type="submit"].btn { display: inline-block; background: var(--accent); color: var(--accent-fg); border: 0; padding: 0.5rem 0.9rem; border-radius: 4px; text-decoration: none; font: inherit; cursor: pointer; }
 .btn:hover, .btn:focus, button.btn:hover, button.btn:focus, input[type="submit"].btn:hover, input[type="submit"].btn:focus { background: var(--accent-hover); color: var(--accent-fg); }
-.btn.secondary { background: var(--secondary-bg); color: var(--secondary-fg); }
-.btn.danger { background: #b32d2e; color: #fff; }
-.btn.fresh { background: var(--fresh); color: var(--fresh-fg); }
-.btn.household { background: var(--household); color: var(--household-fg); }
+.btn.secondary { --button-fg: var(--secondary-fg); background: var(--secondary-bg); color: var(--secondary-fg); }
+.btn.danger { --button-fg: #fff; background: #b32d2e; color: #fff; }
+.btn.fresh { --button-fg: var(--fresh-fg); background: var(--fresh); color: var(--fresh-fg); }
+.btn.household { --button-fg: var(--household-fg); background: var(--household); color: var(--household-fg); }
+/* Keep button links readable when the host theme defines visited/link colours. */
+body.wp-app-body main a.btn,
+body.wp-app-body main a.btn:visited,
+body.wp-app-body main a.btn:hover,
+body.wp-app-body main a.btn:focus { color: var(--button-fg, var(--accent-fg)); }
 .meta { display: flex; gap: 1rem; color: var(--muted); font-size: 0.9rem; flex-wrap: wrap; }
 .badge { display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.85rem; color: var(--muted); margin-right: 0.25rem; text-decoration: none; }
 .recipe-categories a.badge[aria-current="page"] { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
@@ -600,3 +605,23 @@ main { max-width: 1120px; }
 .food-layout > .food-card, .food-library > .food-card { margin-block: 0; }
 .food-card > h2:first-child, .food-card > h3:first-child { margin-top: 0; }
 .food-form > .btn { justify-self: start; }
+
+.food-archive { padding: .25rem 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .9rem; cursor: pointer; }
+.food-archive:hover, .food-archive:focus-visible { color: var(--fg); text-decoration: underline; }
+
+.food-photo { display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: .5rem; margin-bottom: 1rem; }
+.food-subnutrient { padding-left: .65rem; border-left: 2px solid var(--line); }
+.food-score-inputs { display: grid; gap: .75rem; }
+.food-grade { display: inline-block; padding: .3rem .6rem; border-radius: .4rem; font-weight: 700; }
+.food-grade-a { background: #13633c; color: #fff; }
+.food-grade-b { background: #8dbe22; color: #182400; }
+.food-grade-c { background: #f5ce32; color: #382e00; }
+.food-grade-d { background: #ec8b26; color: #352000; }
+.food-grade-e { background: #bd3b2e; color: #fff; }
+
+.food-day-dialog { width: min(28rem, calc(100vw - 3rem)); box-sizing: border-box; padding: 1.25rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--card); color: var(--fg); }
+.food-day-dialog::backdrop { background: #0008; }
+.food-day-dialog .food-actions { justify-content: space-between; margin-top: 0; }
+.food-day-dialog h2 { margin: 0; border: 0; }
+
+.food-editor-layout { max-width: 48rem; }

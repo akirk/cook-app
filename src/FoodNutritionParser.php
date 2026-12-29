@@ -58,7 +58,7 @@ class FoodNutritionParser {
         if ( ! empty( $node['name'] ) && is_string( $node['name'] ) && isset( $node['nutrition'] ) && is_array( $node['nutrition'] ) ) {
             $nutrition = $node['nutrition'];
             $result = [ 'name' => (string) $node['name'], 'serving' => ( is_scalar( $nutrition['servingSize'] ?? null ) ? (string) $nutrition['servingSize'] : '' ) ];
-            foreach ( [ 'calories' => 'calories', 'fatContent' => 'fat', 'carbohydrateContent' => 'carbs', 'proteinContent' => 'protein', 'fiberContent' => 'fiber', 'sugarContent' => 'sugar' ] as $source => $field ) {
+            foreach ( [ 'calories' => 'calories', 'fatContent' => 'fat', 'saturatedFatContent' => 'saturated_fat', 'carbohydrateContent' => 'carbs', 'proteinContent' => 'protein', 'fiberContent' => 'fiber', 'sugarContent' => 'sugar' ] as $source => $field ) {
                 if ( isset( $nutrition[ $source ] ) && is_scalar( $nutrition[ $source ] ) ) {
                     $value = (string) $nutrition[ $source ];
                     // kJ and mg are different units; never silently treat them as kcal or grams.

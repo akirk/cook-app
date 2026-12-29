@@ -568,7 +568,7 @@ class BackupService extends AbstractService {
                     ], (string) ( $meta[ App::META_SOURCE_URL ] ?? '' ), false );
                 }
                 // Keep the URL portable without initiating remote downloads on restore.
-                if ( ! empty( $post['image_url'] ) && $post['type'] === App::POST_TYPE ) {
+                if ( ! empty( $post['image_url'] ) && in_array( $post['type'], [ App::POST_TYPE, FoodTrackingService::FOOD_TYPE ], true ) ) {
                     update_post_meta( $id, '_cookbook_backup_image_url', esc_url_raw( $post['image_url'] ) );
                 }
                 if ( $import_image && $post['type'] === App::POST_TYPE ) {

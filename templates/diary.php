@@ -16,7 +16,7 @@ try {
     $date = current_time( 'Y-m-d' );
 }
 $edit_id = isset( $_GET['edit'] ) ? absint( $_GET['edit'] ) : 0;
-$draft = [ 'date' => $date, 'slot' => isset( $_GET['slot'] ) ? sanitize_key( wp_unslash( $_GET['slot'] ) ) : 'lunch', 'kind' => isset( $_GET['kind'] ) && $_GET['kind'] === 'planned' ? 'planned' : 'eaten', 'quantity' => 1 ];
+$draft = [ 'food_id' => isset( $_GET['food_id'] ) ? absint( $_GET['food_id'] ) : 0, 'date' => $date, 'slot' => isset( $_GET['slot'] ) ? sanitize_key( wp_unslash( $_GET['slot'] ) ) : 'lunch', 'kind' => isset( $_GET['kind'] ) && $_GET['kind'] === 'planned' ? 'planned' : 'eaten', 'quantity' => 1 ];
 // phpcs:enable WordPress.Security.NonceVerification.Recommended
 if ( $edit_id ) {
     try {

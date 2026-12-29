@@ -20,10 +20,11 @@ class FoodTrackingService extends AbstractService {
         return [
             'calories' => __( 'Calories (kcal)', 'cook-app' ),
             'fat' => __( 'Fat (g)', 'cook-app' ),
+            'saturated_fat' => __( 'davon gesättigte Fettsäuren (g)', 'cook-app' ),
             'carbs' => __( 'Carbohydrates (g)', 'cook-app' ),
+            'sugar' => __( 'davon Zucker (g)', 'cook-app' ),
             'protein' => __( 'Protein (g)', 'cook-app' ),
             'fiber' => __( 'Fibre (g)', 'cook-app' ),
-            'sugar' => __( 'Sugar (g)', 'cook-app' ),
             'salt' => __( 'Salt (g)', 'cook-app' ),
         ];
     }
@@ -33,7 +34,7 @@ class FoodTrackingService extends AbstractService {
             register_post_type( $type, [
                 'label' => $label, 'public' => false, 'publicly_queryable' => false,
                 'show_ui' => false, 'show_in_rest' => false, 'rewrite' => false,
-                'supports' => [ 'title', 'author' ],
+                'supports' => [ 'title', 'author', 'thumbnail' ],
             ] );
         }
     }
@@ -68,7 +69,32 @@ class FoodTrackingService extends AbstractService {
         foreach ( $this->fields() as $key => $label ) {
             $values[ $key ] = $this->number( $raw[ $key ] ?? null );
         }
+        foreach ( [ 'saturated_fat' => 'fat', 'sugar' => 'carbs' ] as $part => $total ) {
+            if ( isset( $values[ $part ], $values[ $total ] ) && $values[ $part ] > $values[ $total ] ) {
+                throw new \InvalidArgumentException( __( 'Saturated fat cannot exceed fat, and sugar cannot exceed carbohydrates.', 'cook-app' ) );
+            }
+        }
         return $values;
+    }
+
+    public function score_inputs( array $raw ): array {
+        if ( ! is_string( $raw['category'] ?? '' ) || ! is_string( $raw['sweeteners'] ?? '' ) ) {
+            throw new \InvalidArgumentException( __( 'Invalid nutrition score category.', 'cook-app' ) );
+        }
+        $inputs = [ 'category' => sanitize_key( $raw['category'] ?? '' ), 'sweeteners' => sanitize_key( $raw['sweeteners'] ?? '' ) ];
+        if ( $inputs['category'] !== '' && ! isset( ( new NutriScore() )->categories()[ $inputs['category'] ] ) ) {
+            throw new \InvalidArgumentException( __( 'Choose a supported food category.', 'cook-app' ) );
+        }
+        if ( ! in_array( $inputs['sweeteners'], [ '', 'yes', 'no' ], true ) ) {
+            throw new \InvalidArgumentException( __( 'Choose whether the drink contains non-nutritive sweeteners.', 'cook-app' ) );
+        }
+        foreach ( [ 'portion_amount', 'energy_kj_100', 'plants_percent' ] as $key ) {
+            $inputs[ $key ] = $this->number( $raw[ $key ] ?? '' );
+        }
+        if ( $inputs['portion_amount'] === 0.0 || $inputs['plants_percent'] > 100 ) {
+            throw new \InvalidArgumentException( __( 'Portion weight must be positive, and ingredient percentage must be between 0 and 100.', 'cook-app' ) );
+        }
+        return $inputs;
     }
 
     public function scale( array $nutrition, float $quantity ): array {
@@ -101,7 +127,18 @@ class FoodTrackingService extends AbstractService {
         if ( ! is_string( $data['serving'] ?? null ) || trim( $data['serving'] ) === '' || ! is_array( $data['nutrition'] ?? null ) ) {
             throw new \InvalidArgumentException( __( 'Invalid food record in backup.', 'cook-app' ) );
         }
+        foreach ( [ 'image_url', 'image_credit', 'data_source_url' ] as $key ) {
+            if ( isset( $data[ $key ] ) && ! is_string( $data[ $key ] ) ) {
+                throw new \InvalidArgumentException( __( 'Invalid food image or source metadata.', 'cook-app' ) );
+            }
+        }
         $this->nutrition( $data['nutrition'] );
+        if ( isset( $data['score'] ) ) {
+            if ( ! is_array( $data['score'] ) ) {
+                throw new \InvalidArgumentException( __( 'Invalid nutrition score inputs.', 'cook-app' ) );
+            }
+            $this->score_inputs( $data['score'] );
+        }
         if ( isset( $data['date'] ) ) {
             $this->date( is_string( $data['date'] ) ? $data['date'] : '' );
             if ( ! is_string( $data['name'] ?? null ) || ! in_array( $data['kind'] ?? '', [ 'planned', 'eaten' ], true )
@@ -158,7 +195,11 @@ class FoodTrackingService extends AbstractService {
         if ( $name === '' || $serving === '' ) {
             throw new \InvalidArgumentException( __( 'Enter a food name and describe one portion, for example “1 package (400 g)” or “100 g”.', 'cook-app' ) );
         }
-        $data = [ 'serving' => $serving, 'source_url' => esc_url_raw( $raw['source_url'] ?? '' ), 'nutrition' => $this->nutrition( $raw ) ];
+        $data = [ 'serving' => $serving, 'source_url' => esc_url_raw( $raw['source_url'] ?? '' ), 'nutrition' => $this->nutrition( $raw ),
+            'score' => $this->score_inputs( isset( $raw['score'] ) && is_array( $raw['score'] ) ? $raw['score'] : [] ),
+            'image_url' => esc_url_raw( $raw['image_url'] ?? '' ), 'image_credit' => sanitize_text_field( $raw['image_credit'] ?? '' ),
+            'data_source_url' => esc_url_raw( $raw['data_source_url'] ?? '' ),
+        ];
         $result = wp_insert_post( wp_slash( [ 'ID' => $id, 'post_type' => self::FOOD_TYPE, 'post_status' => 'private', 'post_author' => get_current_user_id(), 'post_title' => $name ] ), true );
         if ( is_wp_error( $result ) || ! $result ) {
             throw new \RuntimeException( __( 'Could not save food.', 'cook-app' ) );
@@ -238,11 +279,43 @@ class FoodTrackingService extends AbstractService {
         if ( ! wp_http_validate_url( $url ) ) {
             throw new \InvalidArgumentException( __( 'Enter a public food page URL.', 'cook-app' ) );
         }
+        $product_importer = new FoodProductImporter();
+        $barcode = $product_importer->barcode( $url );
+        if ( $barcode !== '' ) {
+            $endpoint = 'https://world.openfoodfacts.org/api/v2/product/' . $barcode . '.json?fields=product_name,brands,quantity,product_quantity,product_quantity_unit,nutriments,image_front_url,nutriscore_data';
+            $response = wp_safe_remote_get( $endpoint, [ 'timeout' => 15, 'limit_response_size' => 2097152, 'user-agent' => 'CookApp/' . COOK_APP_VERSION . ' (' . home_url( '/' ) . ')' ] );
+            if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
+                throw new \RuntimeException( __( 'Could not fetch the product from Open Food Facts.', 'cook-app' ) );
+            }
+            $data = json_decode( wp_remote_retrieve_body( $response ), true );
+            return $product_importer->parse( is_array( $data ) ? $data : [], $url );
+        }
         $response = wp_safe_remote_get( $url, [ 'timeout' => 15, 'redirection' => 3, 'limit_response_size' => 2097152 ] );
         if ( is_wp_error( $response ) || wp_remote_retrieve_response_code( $response ) !== 200 ) {
             throw new \RuntimeException( __( 'Could not fetch this page. You can enter the label values manually.', 'cook-app' ) );
         }
         return ( new FoodNutritionParser() )->parse( wp_remote_retrieve_body( $response ), $url );
+    }
+
+    private function save_photo( int $id ): void {
+        if ( ! empty( $_POST['remove_photo'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Authorized by handle().
+            delete_post_thumbnail( $id );
+            delete_post_meta( $id, '_cookbook_backup_image_url' );
+        }
+        if ( ! isset( $_FILES['food_photo']['error'] ) || (int) $_FILES['food_photo']['error'] === UPLOAD_ERR_NO_FILE ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Authorized by handle().
+            return;
+        }
+        if ( ! current_user_can( 'upload_files' ) ) {
+            throw new \RuntimeException( __( 'Food saved. Your account cannot upload photos.', 'cook-app' ) );
+        }
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $attachment = media_handle_upload( 'food_photo', $id, [], [ 'test_form' => false, 'mimes' => [ 'jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'avif' => 'image/avif' ] ] );
+        if ( is_wp_error( $attachment ) ) {
+            throw new \RuntimeException( __( 'Food saved, but the photo could not be uploaded. Choose an image and try again.', 'cook-app' ) );
+        }
+        set_post_thumbnail( $id, $attachment );
     }
 
     public function handle(): void {
@@ -262,9 +335,11 @@ class FoodTrackingService extends AbstractService {
             }
             switch ( $operation ) {
                 case 'save_food':
-                    $this->save_food( $raw, $id );
+                    $id = $this->save_food( $raw, $id );
+                    $this->save_photo( $id );
                     break;
                 case 'import':
+                    $page = $id ? 'foods/' . $id . '/edit' : 'foods/new';
                     $flash['draft'] = $this->import_url( esc_url_raw( $raw['source_url'] ?? '' ) );
                     $flash['message'] = __( 'Review the imported values and portion size, then save this food. Nothing has been saved yet.', 'cook-app' );
                     break;
@@ -288,7 +363,9 @@ class FoodTrackingService extends AbstractService {
             $flash['message'] = $flash['message'] ?? __( 'Saved.', 'cook-app' );
         } catch ( \Exception $error ) {
             $flash = [ 'error' => $error->getMessage(), 'draft' => $raw ];
-            if ( $id ) {
+            if ( in_array( $operation, [ 'save_food', 'import' ], true ) ) {
+                $page = $id ? 'foods/' . $id . '/edit' : 'foods/new';
+            } elseif ( $id && $page === 'diary' ) {
                 $args['edit'] = $id;
             }
         }

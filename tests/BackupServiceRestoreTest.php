@@ -58,8 +58,9 @@ class BackupServiceRestoreTest extends TestCase {
 
     public function test_food_backup_preserves_label_snapshots_and_remaps_diary_links(): void {
         $tracking = ( new ServiceContainer() )->foodTracking();
-        $nutrition = $tracking->nutrition( [ 'calories' => 624, 'fat' => 16.8, 'carbs' => 66.4, 'protein' => 44.8 ] );
-        $food = [ 'serving' => '1 package (400 g)', 'source_url' => 'https://example.com/meal', 'nutrition' => $nutrition ];
+        $nutrition = $tracking->nutrition( [ 'calories' => 624, 'fat' => 16.8, 'saturated_fat' => 6.4, 'sugar' => 10.4, 'carbs' => 66.4, 'protein' => 44.8 ] );
+        $food = [ 'serving' => '1 package (400 g)', 'source_url' => 'https://example.com/meal', 'nutrition' => $nutrition,
+            'score' => [ 'category' => 'general', 'portion_amount' => 400, 'energy_kj_100' => 656, 'plants_percent' => null, 'sweeteners' => '' ], 'image_url' => 'https://example.com/food.jpg' ];
         $plan = [ 'date' => '2026-12-30', 'slot' => 'lunch', 'kind' => 'planned', 'name' => 'Lentil bolognese', 'quantity' => 0.5,
             'food_id' => 10, 'source_entry_id' => 0, 'serving' => $food['serving'], 'nutrition' => $nutrition ];
         $eaten = array_merge( $plan, [ 'kind' => 'eaten', 'source_entry_id' => 11 ] );
@@ -82,6 +83,11 @@ class BackupServiceRestoreTest extends TestCase {
         $this->assertSame( '1 package (400 g)', $restored['serving'] );
         $this->assertSame( 0.5, $restored['quantity'] );
         $this->assertSame( 624, $restored['nutrition']['calories'] );
+        $this->assertSame( 6.4, $restored['nutrition']['saturated_fat'] );
+        $this->assertSame( 10.4, $restored['nutrition']['sugar'] );
+        $this->assertNull( $GLOBALS['backup_meta'][101]['_cookbook_food_data']['score']['plants_percent'] );
+        $this->assertSame( 400, $GLOBALS['backup_meta'][101]['_cookbook_food_data']['score']['portion_amount'] );
+        $this->assertSame( 'https://example.com/food.jpg', $GLOBALS['backup_meta'][101]['_cookbook_food_data']['image_url'] );
         $this->assertNull( $restored['nutrition']['salt'] );
         $this->assertSame( 2100, $GLOBALS['backup_users'][7]['_cookbook_calorie_target'] );
     }

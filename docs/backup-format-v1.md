@@ -98,7 +98,7 @@ Each record has a required positive integer `id` (unique among terms), a `taxono
 
 ## References and restore behavior
 
-Saved foods (`cb-food`) have `_cookbook_food_data` containing `serving`, `source_url`, and a `nutrition` object. Nutrition keys are `calories` (kcal), `fat`, `carbs`, `protein`, `fiber`, `sugar`, and `salt` (grams), all per described portion. A missing value is `null`, distinct from a known zero.
+Saved foods (`cb-food`) have `_cookbook_food_data` containing `serving`, `source_url`, and a `nutrition` object. Nutrition keys are `calories` (kcal), `fat`, `saturated_fat`, `carbs`, `protein`, `fiber`, `sugar`, and `salt` (grams), all per described portion. A missing value is `null`, distinct from a known zero. Saved foods may also include `score` (category, portion_amount, energy_kj_100, plants_percent, sweeteners), `image_url`, `image_credit`, and `data_source_url`. Scores are recomputed from these inputs; missing ingredients are never assumed zero. Uploaded food photos are preserved as URLs in full backups.
 
 Diary records (`cb-food-entry`) store `date`, `slot` (`breakfast`, `lunch`, `dinner`, or `snack`), `kind` (`planned` or `eaten`), `quantity` (positive portion multiplier), `name`, `serving`, `nutrition`, `food_id`, and `source_entry_id` inside `_cookbook_food_data`. Values are snapshots rather than live references to the food label. An eaten copy uses its planned entry as `parent`. Food and source-entry references are remapped on restore, with missing references becoming `0`. Food and diary posts always restore as `private`.
 
