@@ -120,6 +120,14 @@ Cook App is designed as a personal app. Recipes are stored in WordPress and view
 
 Yes. Set your default in `/cook-app/settings`, or switch units while viewing a recipe.
 
+### Can I plan ready-made meals and track what I ate?
+
+Use **Saved foods** for ready-made meals and regular favourites such as sandwiches. Save a portion description (for example, “1 package (400 g)” or “100 g”) and its calories, fat, carbohydrates, protein, and optional fibre, sugar and salt. Unknown values stay blank; a known zero is entered as zero. Food-page import previews Austrian FatSecret nutrition summaries and schema.org nutrition data for review before saving. Imports retain the source URL and never assume the figures are per 100 g.
+
+Each saved food can be added to any date and meal without entering its nutrition again. The library defaults to tomorrow’s lunch with one portion; use 0.5 for half a package. The **Food diary** supports multiple entries per meal, snacks, quick descriptions and past dates. Planned and eaten records are separate: “Mark as eaten” copies a planned portion, which can then be adjusted independently. Entries keep their original nutrition when the saved food changes or is archived.
+
+The week planner shows planned foods alongside recipes. Set an optional daily calorie target in the diary to compare planned and eaten food totals against it. These totals cover food entries only; recipes do not yet have calculated nutrition. Unknown nutrition is marked incomplete. Week-copy actions and shopping-list generation continue to apply to recipes. Full backups include saved foods, diary entries and the calorie target.
+
 ### Can I make a shopping list from a weekly meal plan?
 
 Yes. Add recipes to the week planner, then add the planned recipes' ingredients to your shopping list.
@@ -179,6 +187,8 @@ Yes. The text domain is `cook-app`, and a German translation is included.
 | `/cook-app/import` | Import a recipe from a URL or pasted text |
 | `/cook-app/shopping-list` | Personal shopping list |
 | `/cook-app/planner` | Weekly meal planner |
+| `/cook-app/foods` | Personal saved foods and nutrition import |
+| `/cook-app/diary` | Planned and eaten food, daily totals and calorie target |
 | `/cook-app/cooked` | Cooking history |
 | `/cook-app/by-ingredients` | Find recipes by ingredients on hand |
 | `/cook-app/manage-ingredients` | Merge, group, and rename ingredients |

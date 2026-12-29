@@ -582,3 +582,17 @@ main { max-width: 1120px; }
 .cooked-month-section > h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0 0 0.75rem; font-size: 1.3rem; line-height: 1.4; }
 .cooked-month-section .cooked-history-entry > a,
 .cooked-month-section .cooked-history-entry > span:not(.cooked-edit) { white-space: normal; overflow-wrap: anywhere; }
+
+/* Personal food library and intake diary. */
+.food-layout, .food-library { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; margin-block: 1rem; }
+.food-form { display: grid; gap: .75rem; }
+.food-form label { display: grid; gap: .3rem; }
+.food-form input, .food-form select { width: 100%; box-sizing: border-box; }
+.food-entry-fields, .food-nutrition-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .75rem; }
+.food-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: .75rem; }
+.food-actions .food-form { margin: 0; }
+.food-totals { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-block: .75rem; }
+.food-totals dt { font-size: .85em; }
+.food-totals dd { margin: 0; font-weight: 600; }
+.food-entries { list-style: none; padding: 0; }
+.food-entries > li { padding-block: .75rem; border-bottom: 1px solid var(--border, #ddd); }

@@ -52,7 +52,7 @@ include __DIR__ . '/_header.php';
     <input type="hidden" name="action" value="cookbook_export_recipes">
     <button class="btn" type="submit"><?php esc_html_e( 'Export recipes (JSON-LD)', 'cook-app' ); ?></button>
 </form>
-<p><?php esc_html_e( 'Download a JSON-LD backup of your recipes, shopping lists, meal plans, cooking history, and preferences. Recipe photos are saved as URLs; image files are not included.', 'cook-app' ); ?></p>
+<p><?php esc_html_e( 'Download a JSON-LD backup of your recipes, shopping lists, meal plans, cooking history, saved foods, food diary, and preferences. Recipe photos are saved as URLs; image files are not included.', 'cook-app' ); ?></p>
 <?php
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- informational redirect count only.
 $restored = isset( $_GET['restored'] ) ? absint( $_GET['restored'] ) : null;

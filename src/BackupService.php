@@ -11,7 +11,7 @@ class BackupService extends AbstractService {
     const MAX_BYTES = 10485760;
 
     private function types(): array {
-        return [ App::POST_TYPE, App::SHOPPING_LIST_POST_TYPE, App::WEEK_PLAN_POST_TYPE, App::COOKED_ENTRY_POST_TYPE ];
+        return [ App::POST_TYPE, App::SHOPPING_LIST_POST_TYPE, App::WEEK_PLAN_POST_TYPE, App::COOKED_ENTRY_POST_TYPE, FoodTrackingService::FOOD_TYPE, FoodTrackingService::ENTRY_TYPE ];
     }
 
     private function meta_keys(): array {
@@ -23,6 +23,7 @@ class BackupService extends AbstractService {
             App::META_SHOPPING_ITEM_SOURCE_RECIPE_TITLE, App::META_SHOPPING_ITEM_SOURCE_RECIPES,
             App::META_SHOPPING_HOUSEHOLD_REMINDERS, App::META_WEEK_START, App::META_WEEK_MEALS,
             App::META_COOKED_RECIPE_ID, App::META_COOKED_DATE, App::META_COOKED_NOTE,
+            FoodTrackingService::META, FoodTrackingService::DATE_META,
         ];
     }
 
@@ -76,6 +77,7 @@ class BackupService extends AbstractService {
             }
         }
         $data['preferences'] = [
+            'calorie_target' => get_user_meta( $user_id, FoodTrackingService::TARGET, true ),
             'units' => $this->services->preferences()->get_user_unit_preference( $user_id ),
             'household' => $this->services->preferences()->get_user_household_ingredient_ids( $user_id ),
         ];
@@ -124,6 +126,7 @@ class BackupService extends AbstractService {
         $graph = [];
         foreach ( $data['posts'] as &$post ) {
             $this->validate_meta( $post['meta'] );
+            $this->validate_food_post( $post );
             if ( $post['type'] !== App::POST_TYPE ) {
                 continue;
             }
@@ -319,6 +322,7 @@ class BackupService extends AbstractService {
                 }
             }
             $this->validate_meta( $post['meta'] );
+            $this->validate_food_post( $post );
             if ( isset( $post['date'] ) && ! preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $post['date'] ) ) {
                 throw new \InvalidArgumentException( 'Invalid date in backup.' );
             }
@@ -339,14 +343,28 @@ class BackupService extends AbstractService {
             || count( array_filter( $data['preferences']['household'], 'is_int' ) ) !== count( $data['preferences']['household'] ) ) ) {
             throw new \InvalidArgumentException( 'Invalid preferences in backup.' );
         }
+        if ( isset( $data['preferences']['calorie_target'] ) ) {
+            $this->services->foodTracking()->number( $data['preferences']['calorie_target'] );
+        }
         $this->validate_relationships( $data );
         return $data;
     }
 
+    private function validate_food_post( array $post ): void {
+        if ( in_array( $post['type'], [ FoodTrackingService::FOOD_TYPE, FoodTrackingService::ENTRY_TYPE ], true ) ) {
+            $food_data = $post['meta'][ FoodTrackingService::META ] ?? null;
+            if ( ! is_array( $food_data ) || ( $post['type'] === FoodTrackingService::ENTRY_TYPE
+                && ( ! isset( $food_data['date'] ) || $food_data['date'] !== ( $post['meta'][ FoodTrackingService::DATE_META ] ?? '' ) ) ) ) {
+                throw new \InvalidArgumentException( 'Missing or inconsistent food metadata in backup.' );
+            }
+        }
+    }
+
+
     private function validate_meta( array $meta ): void {
         $arrays = [ App::META_INGREDIENTS, App::META_INSTRUCTIONS, App::META_PARTS,
             App::META_SHOPPING_ITEMS, App::META_SHOPPING_ITEM_SOURCE_RECIPES,
-            App::META_SHOPPING_HOUSEHOLD_REMINDERS, App::META_WEEK_MEALS ];
+            App::META_SHOPPING_HOUSEHOLD_REMINDERS, App::META_WEEK_MEALS, FoodTrackingService::META ];
         foreach ( $meta as $key => $value ) {
             if ( ! in_array( $key, $this->meta_keys(), true ) ) {
                 throw new \InvalidArgumentException( 'Unknown metadata in backup.' );
@@ -355,6 +373,9 @@ class BackupService extends AbstractService {
                 throw new \InvalidArgumentException( 'Invalid metadata in backup.' );
             }
             $this->validate_nested_meta( $value, $key );
+            if ( $key === FoodTrackingService::META ) {
+                $this->services->foodTracking()->validate_record( $value );
+            }
             if ( $key === App::META_WEEK_MEALS ) {
                 foreach ( $value as $day ) {
                     if ( ! is_array( $day ) || count( array_filter( $day, 'is_int' ) ) !== count( $day ) ) {
@@ -447,6 +468,9 @@ class BackupService extends AbstractService {
             }
             return $clean;
         }
+        if ( in_array( $key, [ 'food_id', 'source_entry_id' ], true ) ) {
+            return $posts[ (int) $value ] ?? 0;
+        }
         if ( in_array( $key, [ App::META_COOKED_RECIPE_ID, App::META_SHOPPING_ITEM_SOURCE_RECIPE_ID, 'source_recipe_id', 'recipe_id' ], true ) ) {
             return $posts[ (int) $value ] ?? 0;
         }
@@ -494,6 +518,9 @@ class BackupService extends AbstractService {
                 if ( $post['type'] === App::SHOPPING_LIST_POST_TYPE ) {
                     $allowed[] = App::SHOPPING_ITEM_STATUS_CHECKED;
                 }
+                if ( in_array( $post['type'], [ FoodTrackingService::FOOD_TYPE, FoodTrackingService::ENTRY_TYPE ], true ) ) {
+                    $status = 'private';
+                }
                 $result = wp_insert_post( wp_slash( [
                     'post_type' => $post['type'], 'post_author' => $user_id,
                     'post_title' => sanitize_text_field( $post['title'] ),
@@ -520,7 +547,7 @@ class BackupService extends AbstractService {
                 }
                 foreach ( $post['meta'] as $key => $value ) {
                     if ( in_array( $key, $this->meta_keys(), true ) ) {
-                        update_post_meta( $id, $key, wp_slash( $this->remap_value( $value, $recipe_map, $term_map, $key ) ) );
+                        update_post_meta( $id, $key, wp_slash( $this->remap_value( $value, $key === FoodTrackingService::META ? $post_map : $recipe_map, $term_map, $key ) ) );
                     }
                 }
                 foreach ( $post['terms'] as $taxonomy => $ids ) {
@@ -565,6 +592,9 @@ class BackupService extends AbstractService {
             throw $error;
         }
         if ( isset( $data['preferences'] ) ) {
+            if ( array_key_exists( 'calorie_target', $data['preferences'] ) ) {
+                update_user_meta( $user_id, FoodTrackingService::TARGET, $data['preferences']['calorie_target'] );
+            }
             update_user_meta( $user_id, App::USER_PREF_UNITS, $data['preferences']['units'] );
             $household = array_values( array_filter( array_map( function( $id ) use ( $term_map ) { return $term_map[ $id ] ?? 0; }, $data['preferences']['household'] ) ) );
             $this->services->preferences()->add_user_household_ingredient_terms( $household, $user_id );

@@ -285,6 +285,7 @@ class App extends BaseApp {
         // add_action('init', …) — those don't fire reliably when added during the
         // priority-10 iteration.
         $registry->register_post_type();
+        $this->services->foodTracking()->register();
         $registry->register_taxonomies();
         add_action( 'admin_post_cookbook_save', [ $recipes, 'handle_save' ] );
         add_action( 'admin_post_cookbook_delete', [ $recipes, 'handle_delete' ] );
@@ -297,6 +298,7 @@ class App extends BaseApp {
         add_action( 'admin_post_cookbook_replace_ingredient', [ $recipes, 'handle_replace_ingredient' ] );
         add_action( 'admin_post_cookbook_add_to_shopping_list', [ $shopping_list, 'handle_add_to_shopping_list' ] );
         add_action( 'admin_post_cookbook_update_shopping_list', [ $shopping_list, 'handle_update_shopping_list' ] );
+        add_action( 'admin_post_cookbook_food_tracking', [ $this->services->foodTracking(), 'handle' ] );
         add_action( 'admin_post_cookbook_save_planner', [ $planner, 'handle_save_planner' ] );
         add_action( 'admin_post_cookbook_add_planner_to_shopping_list', [ $shopping_list, 'handle_add_planner_to_shopping_list' ] );
         add_action( 'admin_post_cookbook_log_cooked', [ $cooked_history, 'handle_log_cooked' ] );
@@ -347,6 +349,8 @@ class App extends BaseApp {
         $this->app->route( 'import' );
         $this->app->route( 'shopping-list' );
         $this->app->route( 'planner' );
+        $this->app->route( 'foods' );
+        $this->app->route( 'diary' );
         $this->app->route( 'cooked' );
         $this->app->route( 'by-ingredients' );
         $this->app->route( 'manage-ingredients' );
@@ -365,6 +369,8 @@ class App extends BaseApp {
         $this->app->add_menu_item( 'import', __( 'Import from web', 'cook-app' ), $home . 'import', [ 'parent' => 'recipes' ] );
         $this->app->add_menu_item( 'planner', __( 'Week planner', 'cook-app' ), $home . 'planner' );
         $this->app->add_menu_item( 'shopping-list', __( 'Shopping list', 'cook-app' ), $home . 'shopping-list' );
+        $this->app->add_menu_item( 'diary', __( 'Food diary', 'cook-app' ), $home . 'diary' );
+        $this->app->add_menu_item( 'foods', __( 'Saved foods', 'cook-app' ), $home . 'foods' );
         $this->app->add_menu_item( 'cooked', __( 'Cooking history', 'cook-app' ), $home . 'cooked' );
         $this->app->add_menu_item( 'manage-ingredients', __( 'Manage ingredients', 'cook-app' ), $home . 'manage-ingredients' );
         $this->app->add_menu_item( 'settings', __( 'Settings', 'cook-app' ), $home . 'settings', [ 'separator_before' => true ] );
