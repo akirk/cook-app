@@ -120,6 +120,24 @@ Cook App is designed as a personal app. Recipes are stored in WordPress and view
 
 Yes. Set your default in `/cook-app/settings`, or switch units while viewing a recipe.
 
+### Can I plan ready-made meals and track what I ate?
+
+Use the **Saved foods** overview and its **Add food** page for ready-made meals and regular favourites such as sandwiches. Save a portion description (for example, “1 package (400 g)” or “100 g”) and its calories, fat, saturated fat, carbohydrates, sugar, protein, fibre and salt. Unknown values stay blank; a known zero is entered as zero. Food-page import previews Austrian FatSecret nutrition summaries and schema.org nutrition data for review before saving. Shelfpedia product URLs use their barcode to retrieve Open Food Facts data directly because Shelfpedia blocks automated requests. Package nutrition is scaled from per-100 g/ml values, with product data and photo attribution retained. You can also upload a food photo. Imports retain the source URL and never assume the figures are per 100 g.
+
+Each overview card has an **Add to day** button that opens a small form for the date, meal, portions and planned/eaten status. Each saved food can be added to any date and meal without entering its nutrition again. The library defaults to tomorrow’s lunch with one portion; use 0.5 for half a package. The **Food diary** supports multiple entries per meal, snacks, quick descriptions and past dates. Planned and eaten records are separate: “Mark as eaten” copies a planned portion, which can then be adjusted independently. Entries keep their original nutrition when the saved food changes or is archived.
+
+An optional A–E grade is calculated using the updated (2023) Nutri-Score rules. Choose the correct product category, supply a numeric portion weight/volume and the qualifying fruit, vegetable and legume percentage, and complete the necessary nutrition values. Missing values are never treated as zero. Energy uses supplied kJ per 100 g/ml or a kcal conversion. The calculation handles general foods, cheese, red meat, fats/oils/nuts/seeds, beverages and plain water. Foods outside its scope remain ungraded. The grade is an app calculation rather than a copied packaging logo. See the [official methodology](https://www.santepubliquefrance.fr/sites/default/files/rdd/document/FAQ-updatedAlgo-V11.pdf).
+
+The week planner shows planned foods alongside recipes. Set an optional daily calorie target in the diary to compare planned and eaten food totals against it. These totals cover food entries only; recipes do not yet have calculated nutrition. Unknown nutrition is marked incomplete. Week-copy actions and shopping-list generation continue to apply to recipes. Full backups include saved foods, diary entries and the calorie target.
+
+### Can I see my food diary in My Apps and get reminders?
+
+Enable **Food diary** in the My Apps widget picker. It shows today's calories, macros, progress against your target and up to three meals. Its settings switch between eaten and planned food; the plus action opens the diary's entry form.
+
+Under **Settings → Food diary reminders**, choose an email reminder time and either “Only if I have not logged food today” or “Every day”. Reminders are off by default and use your WordPress account email. Planned meals do not suppress a missing-log reminder; food logged for a different date does not count for today. The schedule follows the site's timezone across daylight-saving changes. The email links to the diary and reminder settings. No more than one send attempt is made per day, including failed attempts.
+
+Delivery uses WordPress's configured mail service and WP-Cron, so a quiet site can send late. Disabling reminders cancels their scheduled event; plugin deactivation removes its reminder events. Email consent is per site and is not included in cookbook backups, so restoring a backup does not enable reminders.
+
 ### Can I make a shopping list from a weekly meal plan?
 
 Yes. Add recipes to the week planner, then add the planned recipes' ingredients to your shopping list.
@@ -179,6 +197,10 @@ Yes. The text domain is `cook-app`, and a German translation is included.
 | `/cook-app/import` | Import a recipe from a URL or pasted text |
 | `/cook-app/shopping-list` | Personal shopping list |
 | `/cook-app/planner` | Weekly meal planner |
+| `/cook-app/foods` | Personal saved foods overview |
+| `/cook-app/foods/new` | Add or import a food |
+| `/cook-app/foods/{id}/edit` | Edit a food, nutrition, scoring inputs and photo |
+| `/cook-app/diary` | Planned and eaten food, daily totals and calorie target |
 | `/cook-app/cooked` | Cooking history |
 | `/cook-app/by-ingredients` | Find recipes by ingredients on hand |
 | `/cook-app/manage-ingredients` | Merge, group, and rename ingredients |

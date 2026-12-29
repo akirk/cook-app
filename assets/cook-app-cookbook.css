@@ -33,7 +33,7 @@ h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.6rem; font-wei
 .btn, button.btn, input[type="submit"].btn { border-radius: 0.6rem; padding: 0.65rem 1rem; font-weight: 600; line-height: 1.45; }
 .badge { padding: 0.3rem 0.7rem; font-size: 0.875rem; margin-right: 0; }
 a.badge:hover { border-color: var(--accent); background: var(--secondary-bg); }
-input[type="text"], input[type="number"], input[type="url"], input[type="date"], input[type="file"], textarea, select { border-radius: 0.6rem; padding: 0.65rem 0.75rem; }
+input[type="text"], input[type="number"], input[type="url"], input[type="date"], input[type="time"], input[type="file"], textarea, select { border-radius: 0.6rem; padding: 0.65rem 0.75rem; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .home-search { margin: 0 0 1.75rem; padding: 0.65rem; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 6px 24px #152d2006; }
 .home-search input[type="text"] { border: 0; background: transparent; padding: 0.7rem; }

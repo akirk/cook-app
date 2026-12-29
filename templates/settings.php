@@ -44,6 +44,41 @@ include __DIR__ . '/_header.php';
     </div>
 </form>
 
+<?php
+$reminders = \CookApp\ServiceContainer::default()->foodReminders();
+$reminder_settings = $reminders->settings();
+$reminder_status = $reminders->status();
+require_once __DIR__ . '/_food-helpers.php';
+?>
+<section class="food-card" id="food-reminders">
+    <h2><?php esc_html_e( 'Food diary reminders', 'cook-app' ); ?></h2>
+    <?php cook_app_food_flash(); ?>
+    <p><?php esc_html_e( 'A daily email to help you keep your food diary up to date. Reminders are off until you enable them.', 'cook-app' ); ?></p>
+    <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="food-form">
+        <?php wp_nonce_field( 'cookbook_food_reminders' ); ?>
+        <input type="hidden" name="action" value="cookbook_food_reminders">
+        <div class="food-entry-fields">
+            <label><?php esc_html_e( 'Email reminder', 'cook-app' ); ?><select name="reminder[mode]">
+                <option value="off" <?php selected( $reminder_settings['mode'], 'off' ); ?>><?php esc_html_e( 'Off', 'cook-app' ); ?></option>
+                <option value="missing" <?php selected( $reminder_settings['mode'], 'missing' ); ?>><?php esc_html_e( 'Only if I have not logged food today', 'cook-app' ); ?></option>
+                <option value="daily" <?php selected( $reminder_settings['mode'], 'daily' ); ?>><?php esc_html_e( 'Every day', 'cook-app' ); ?></option>
+            </select></label>
+            <label><?php esc_html_e( 'Time', 'cook-app' ); ?><input type="time" name="reminder[time]" value="<?php echo esc_attr( $reminder_settings['time'] ); ?>"></label>
+        </div>
+        <p class="help"><?php
+            /* translators: 1: account email, 2: site timezone. */
+            echo esc_html( sprintf( __( 'Send to %1$s · Timezone: %2$s', 'cook-app' ), wp_get_current_user()->user_email, wp_timezone_string() ) );
+        ?></p>
+        <p class="help"><?php esc_html_e( 'Planned meals do not count as logged food. Reminders use this site’s mail service and may arrive late when the site has little traffic.', 'cook-app' ); ?></p>
+        <?php if ( $reminder_settings['mode'] !== 'off' && $reminder_status['next'] ) : ?><p class="help"><?php
+            /* translators: %s: next scheduled reminder date and time. */
+            echo esc_html( sprintf( __( 'Next reminder check: %s', 'cook-app' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $reminder_status['next'] ) ) );
+        ?></p><?php endif; ?>
+        <?php if ( $reminder_settings['mode'] !== 'off' && $reminder_status['attempt'] !== '' && $reminder_status['attempt'] !== $reminder_status['sent'] ) : ?><p class="notice error"><?php esc_html_e( 'The last reminder could not be handed to the site’s mail service. Please check the site’s email configuration.', 'cook-app' ); ?></p><?php endif; ?>
+        <button class="btn" type="submit"><?php esc_html_e( 'Save reminders', 'cook-app' ); ?></button>
+    </form>
+</section>
+
 <?php if ( current_user_can( 'edit_posts' ) && current_user_can( 'publish_posts' ) ) : ?>
 <h2><?php esc_html_e( 'Cookbook backup and restore', 'cook-app' ); ?></h2>
 <p><?php esc_html_e( 'Export recipes as standard schema.org JSON-LD for use in other recipe apps. Photos are included as URLs. Use a full backup to also preserve shopping lists, meal plans, history, and preferences.', 'cook-app' ); ?></p>
@@ -52,7 +87,7 @@ include __DIR__ . '/_header.php';
     <input type="hidden" name="action" value="cookbook_export_recipes">
     <button class="btn" type="submit"><?php esc_html_e( 'Export recipes (JSON-LD)', 'cook-app' ); ?></button>
 </form>
-<p><?php esc_html_e( 'Download a JSON-LD backup of your recipes, shopping lists, meal plans, cooking history, and preferences. Recipe photos are saved as URLs; image files are not included.', 'cook-app' ); ?></p>
+<p><?php esc_html_e( 'Download a JSON-LD backup of your recipes, shopping lists, meal plans, cooking history, saved foods, food diary, and preferences. Recipe photos are saved as URLs; image files are not included.', 'cook-app' ); ?></p>
 <?php
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- informational redirect count only.
 $restored = isset( $_GET['restored'] ) ? absint( $_GET['restored'] ) : null;

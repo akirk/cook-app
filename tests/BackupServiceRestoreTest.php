@@ -56,6 +56,42 @@ class BackupServiceRestoreTest extends TestCase {
         $this->assertSame( 'imperial', $GLOBALS['backup_users'][7][App::USER_PREF_UNITS] );
     }
 
+    public function test_food_backup_preserves_label_snapshots_and_remaps_diary_links(): void {
+        $tracking = ( new ServiceContainer() )->foodTracking();
+        $nutrition = $tracking->nutrition( [ 'calories' => 624, 'fat' => 16.8, 'saturated_fat' => 6.4, 'sugar' => 10.4, 'carbs' => 66.4, 'protein' => 44.8 ] );
+        $food = [ 'serving' => '1 package (400 g)', 'source_url' => 'https://example.com/meal', 'nutrition' => $nutrition,
+            'score' => [ 'category' => 'general', 'portion_amount' => 400, 'energy_kj_100' => 656, 'plants_percent' => null, 'sweeteners' => '' ], 'image_url' => 'https://example.com/food.jpg' ];
+        $plan = [ 'date' => '2026-12-30', 'slot' => 'lunch', 'kind' => 'planned', 'name' => 'Lentil bolognese', 'quantity' => 0.5,
+            'food_id' => 10, 'source_entry_id' => 0, 'serving' => $food['serving'], 'nutrition' => $nutrition ];
+        $eaten = array_merge( $plan, [ 'kind' => 'eaten', 'source_entry_id' => 11 ] );
+        $data = [ 'format' => 'cook-app-backup', 'version' => 1, 'terms' => [],
+            'preferences' => [ 'units' => 'metric', 'household' => [], 'calorie_target' => 2100 ], 'posts' => [
+                [ 'id' => 10, 'type' => 'cb-food', 'title' => 'Lentil bolognese', 'meta' => [ '_cookbook_food_data' => $food ], 'terms' => [] ],
+                [ 'id' => 11, 'type' => 'cb-food-entry', 'title' => 'Lunch plan', 'meta' => [ '_cookbook_food_data' => $plan, '_cookbook_food_date' => '2026-12-30' ], 'terms' => [] ],
+                [ 'id' => 12, 'type' => 'cb-food-entry', 'title' => 'Lunch eaten', 'parent' => 11, 'meta' => [ '_cookbook_food_data' => $eaten, '_cookbook_food_date' => '2026-12-30' ], 'terms' => [] ],
+            ],
+        ];
+        $backups = ( new ServiceContainer() )->backups();
+        $decoded = $backups->decode_backup( json_encode( $backups->to_document( $data ) ) );
+        $this->assertSame( 3, $backups->restore_data( $decoded, 7 ) );
+        $this->assertSame( 'private', $GLOBALS['backup_posts'][101]['post_status'] );
+        $this->assertSame( 'private', $GLOBALS['backup_posts'][103]['post_status'] );
+        $restored = $GLOBALS['backup_meta'][103]['_cookbook_food_data'];
+        $this->assertSame( 101, $restored['food_id'] );
+        $this->assertSame( 102, $restored['source_entry_id'] );
+        $this->assertSame( 102, $GLOBALS['backup_posts'][103]['post_parent'] );
+        $this->assertSame( '1 package (400 g)', $restored['serving'] );
+        $this->assertSame( 0.5, $restored['quantity'] );
+        $this->assertSame( 624, $restored['nutrition']['calories'] );
+        $this->assertSame( 6.4, $restored['nutrition']['saturated_fat'] );
+        $this->assertSame( 10.4, $restored['nutrition']['sugar'] );
+        $this->assertNull( $GLOBALS['backup_meta'][101]['_cookbook_food_data']['score']['plants_percent'] );
+        $this->assertSame( 400, $GLOBALS['backup_meta'][101]['_cookbook_food_data']['score']['portion_amount'] );
+        $this->assertSame( 'https://example.com/food.jpg', $GLOBALS['backup_meta'][101]['_cookbook_food_data']['image_url'] );
+        $this->assertNull( $restored['nutrition']['salt'] );
+        $this->assertSame( 2100, $GLOBALS['backup_users'][7]['_cookbook_calorie_target'] );
+    }
+
     public function test_recipe_only_import_uses_existing_ingredient_storage(): void {
         $backups = ( new ServiceContainer() )->backups();
         $data = $backups->decode_backup( json_encode( [ '@context' => 'https://schema.org', '@graph' => [

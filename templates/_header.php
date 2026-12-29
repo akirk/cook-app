@@ -69,6 +69,8 @@ if ( ! function_exists( 'cook_app_page_head' ) ) {
                 'label' => __( 'Planner', 'cook-app' ),
                 'url'   => home_url( '/cook-app/planner' ),
             ],
+            'diary' => [ 'label' => __( 'Food diary', 'cook-app' ), 'url' => home_url( '/cook-app/diary' ) ],
+            'foods' => [ 'label' => __( 'Saved foods', 'cook-app' ), 'url' => home_url( '/cook-app/foods' ) ],
             'cooked'      => [
                 'label' => __( 'Cooking history', 'cook-app' ),
                 'url'   => home_url( '/cook-app/cooked' ),

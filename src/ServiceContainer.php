@@ -16,6 +16,9 @@ class ServiceContainer {
     private BackupService $backups;
     private IngredientAdminService $ingredient_admin;
     private PlannerService $planner;
+    private FoodTrackingService $food_tracking;
+    private FoodDiaryWidget $food_diary_widget;
+    private FoodReminderService $food_reminders;
     private RecipeService $recipes;
     private RegistryService $registry;
     private ShoppingListService $shopping_list;
@@ -27,6 +30,9 @@ class ServiceContainer {
         $this->preferences      = new UserPreferencesService( $this );
         $this->recipes          = new RecipeService( $this );
         $this->planner          = new PlannerService( $this );
+        $this->food_tracking    = new FoodTrackingService( $this );
+        $this->food_diary_widget = new FoodDiaryWidget( $this );
+        $this->food_reminders = new FoodReminderService( $this );
         $this->shopping_list    = new ShoppingListService( $this );
         $this->cooked_history   = new CookedHistoryService( $this );
         $this->imports          = new ImportService( $this );
@@ -67,6 +73,18 @@ class ServiceContainer {
 
     public function ingredientAdmin(): IngredientAdminService {
         return $this->ingredient_admin;
+    }
+
+    public function foodDiaryWidget(): FoodDiaryWidget {
+        return $this->food_diary_widget;
+    }
+
+    public function foodReminders(): FoodReminderService {
+        return $this->food_reminders;
+    }
+
+    public function foodTracking(): FoodTrackingService {
+        return $this->food_tracking;
     }
 
     public function planner(): PlannerService {

@@ -122,6 +122,17 @@ class App extends BaseApp {
                     $categories[ $term->term_id ] = $term->name;
                 }
             }
+            $widgets['cook-food-diary'] = [
+                'app' => 'cook-app', 'name' => __( 'Food diary', 'cook-app' ), 'layout' => 'feature',
+                'callback' => [ $this->services->foodDiaryWidget(), 'render' ],
+                'settings' => [ 'view' => [ 'label' => __( 'Show', 'cook-app' ), 'default' => 'eaten',
+                    'options' => [ 'eaten' => __( 'Eaten today', 'cook-app' ), 'planned' => __( 'Planned today', 'cook-app' ) ],
+                ] ],
+                'actions' => [
+                    'log' => [ 'label' => __( 'Log food', 'cook-app' ), 'icon' => 'dashicons-plus-alt2', 'url' => add_query_arg( [ 'view' => 'eaten', 'add' => 1 ], home_url( '/cook-app/diary' ) ) . '#entry-editor' ],
+                    'reminders' => [ 'label' => __( 'Reminder settings', 'cook-app' ), 'icon' => 'dashicons-bell', 'url' => home_url( '/cook-app/settings#food-reminders' ) ],
+                ],
+            ];
             $widgets['cook-recipe'] = [
                 'app'      => 'cook-app',
                 'name'     => __( 'From your cookbook', 'cook-app' ),
@@ -285,6 +296,7 @@ class App extends BaseApp {
         // add_action('init', …) — those don't fire reliably when added during the
         // priority-10 iteration.
         $registry->register_post_type();
+        $this->services->foodTracking()->register();
         $registry->register_taxonomies();
         add_action( 'admin_post_cookbook_save', [ $recipes, 'handle_save' ] );
         add_action( 'admin_post_cookbook_delete', [ $recipes, 'handle_delete' ] );
@@ -297,6 +309,10 @@ class App extends BaseApp {
         add_action( 'admin_post_cookbook_replace_ingredient', [ $recipes, 'handle_replace_ingredient' ] );
         add_action( 'admin_post_cookbook_add_to_shopping_list', [ $shopping_list, 'handle_add_to_shopping_list' ] );
         add_action( 'admin_post_cookbook_update_shopping_list', [ $shopping_list, 'handle_update_shopping_list' ] );
+        add_action( FoodReminderService::HOOK, [ $this->services->foodReminders(), 'run' ] );
+        add_action( 'admin_post_cookbook_food_reminders', [ $this->services->foodReminders(), 'handle_settings' ] );
+        add_action( 'deleted_user', [ $this->services->foodReminders(), 'delete_user_schedule' ] );
+        add_action( 'admin_post_cookbook_food_tracking', [ $this->services->foodTracking(), 'handle' ] );
         add_action( 'admin_post_cookbook_save_planner', [ $planner, 'handle_save_planner' ] );
         add_action( 'admin_post_cookbook_add_planner_to_shopping_list', [ $shopping_list, 'handle_add_planner_to_shopping_list' ] );
         add_action( 'admin_post_cookbook_log_cooked', [ $cooked_history, 'handle_log_cooked' ] );
@@ -347,6 +363,10 @@ class App extends BaseApp {
         $this->app->route( 'import' );
         $this->app->route( 'shopping-list' );
         $this->app->route( 'planner' );
+        $this->app->route( 'foods' );
+        $this->app->route( 'foods/new', 'food-edit.php' );
+        $this->app->route( 'foods/{id}/edit', 'food-edit.php' );
+        $this->app->route( 'diary' );
         $this->app->route( 'cooked' );
         $this->app->route( 'by-ingredients' );
         $this->app->route( 'manage-ingredients' );
@@ -365,6 +385,8 @@ class App extends BaseApp {
         $this->app->add_menu_item( 'import', __( 'Import from web', 'cook-app' ), $home . 'import', [ 'parent' => 'recipes' ] );
         $this->app->add_menu_item( 'planner', __( 'Week planner', 'cook-app' ), $home . 'planner' );
         $this->app->add_menu_item( 'shopping-list', __( 'Shopping list', 'cook-app' ), $home . 'shopping-list' );
+        $this->app->add_menu_item( 'diary', __( 'Food diary', 'cook-app' ), $home . 'diary' );
+        $this->app->add_menu_item( 'foods', __( 'Saved foods', 'cook-app' ), $home . 'foods' );
         $this->app->add_menu_item( 'cooked', __( 'Cooking history', 'cook-app' ), $home . 'cooked' );
         $this->app->add_menu_item( 'manage-ingredients', __( 'Manage ingredients', 'cook-app' ), $home . 'manage-ingredients' );
         $this->app->add_menu_item( 'settings', __( 'Settings', 'cook-app' ), $home . 'settings', [ 'separator_before' => true ] );
@@ -372,6 +394,7 @@ class App extends BaseApp {
 
     public function activate(): void {
         $this->services->registry()->activate();
+        $this->services->foodReminders()->activate();
     }
 
     public function register_post_type(): void {

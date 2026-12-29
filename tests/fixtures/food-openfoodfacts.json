@@ -1,0 +1,156 @@
+{
+  "code": "4070757289146",
+  "product": {
+    "brands": "Daylicious",
+    "categories_tags": [
+      "en:meals",
+      "en:pasta-dishes"
+    ],
+    "image_front_url": "https://images.openfoodfacts.org/images/products/407/075/728/9146/front_en.3.400.jpg",
+    "nutriments": {
+      "carbohydrates": 16.6,
+      "carbohydrates_100g": 16.6,
+      "carbohydrates_serving": 66.4,
+      "carbohydrates_unit": "g",
+      "carbohydrates_value": 16.6,
+      "energy": 656,
+      "energy-kcal": 156,
+      "energy-kcal_100g": 156,
+      "energy-kcal_serving": 624,
+      "energy-kcal_unit": "kcal",
+      "energy-kcal_value": 156,
+      "energy-kj": 656,
+      "energy-kj_100g": 656,
+      "energy-kj_modifier": "~",
+      "energy-kj_serving": 2620,
+      "energy-kj_unit": "kJ",
+      "energy-kj_value": 656,
+      "energy_100g": 656,
+      "energy_modifier": "~",
+      "energy_serving": 2620,
+      "energy_unit": "kJ",
+      "energy_value": 656,
+      "fat": 4.2,
+      "fat_100g": 4.2,
+      "fat_serving": 16.8,
+      "fat_unit": "g",
+      "fat_value": 4.2,
+      "fiber": 3.5,
+      "fiber_100g": 3.5,
+      "fiber_serving": 14,
+      "fiber_unit": "g",
+      "fiber_value": 3.5,
+      "proteins": 11.2,
+      "proteins_100g": 11.2,
+      "proteins_serving": 44.8,
+      "proteins_unit": "g",
+      "proteins_value": 11.2,
+      "salt": 0.8,
+      "salt_100g": 0.8,
+      "salt_serving": 3.2,
+      "salt_unit": "g",
+      "salt_value": 0.8,
+      "saturated-fat": 1.6,
+      "saturated-fat_100g": 1.6,
+      "saturated-fat_serving": 6.4,
+      "saturated-fat_unit": "g",
+      "saturated-fat_value": 1.6,
+      "sodium": 0.32,
+      "sodium_100g": 0.32,
+      "sodium_modifier": "~",
+      "sodium_serving": 1.28,
+      "sodium_unit": "g",
+      "sodium_value": 0.32,
+      "sugars": 2.6,
+      "sugars_100g": 2.6,
+      "sugars_serving": 10.4,
+      "sugars_unit": "g",
+      "sugars_value": 2.6
+    },
+    "nutriscore_data": {
+      "components": {
+        "negative": [
+          {
+            "id": "energy",
+            "points": 1,
+            "points_max": 10,
+            "unit": "kJ",
+            "value": 656
+          },
+          {
+            "id": "sugars",
+            "points": 0,
+            "points_max": 15,
+            "unit": "g",
+            "value": 2.6
+          },
+          {
+            "id": "saturated_fat",
+            "points": 1,
+            "points_max": 10,
+            "unit": "g",
+            "value": 1.6
+          },
+          {
+            "id": "salt",
+            "points": 3,
+            "points_max": 20,
+            "unit": "g",
+            "value": 0.8
+          }
+        ],
+        "positive": [
+          {
+            "id": "proteins",
+            "points": 4,
+            "points_max": 7,
+            "unit": "g",
+            "value": 11.2
+          },
+          {
+            "id": "fiber",
+            "points": 1,
+            "points_max": 5,
+            "unit": "g",
+            "value": 3.5
+          },
+          {
+            "id": "fruits_vegetables_legumes",
+            "points": 0,
+            "points_max": 5,
+            "unit": "%",
+            "value": null
+          }
+        ]
+      },
+      "count_proteins": 1,
+      "count_proteins_reason": "negative_points_less_than_11",
+      "grade": "a",
+      "is_beverage": 0,
+      "is_cheese": 0,
+      "is_fat_oil_nuts_seeds": 0,
+      "is_red_meat_product": 0,
+      "is_water": 0,
+      "negative_points": 5,
+      "negative_points_max": 55,
+      "positive_nutrients": [
+        "proteins",
+        "fiber",
+        "fruits_vegetables_legumes"
+      ],
+      "positive_points": 5,
+      "positive_points_max": 17,
+      "score": 0
+    },
+    "nutriscore_grade": "a",
+    "nutrition_data": "on",
+    "nutrition_data_prepared_per": "100g",
+    "product_name": "High Protein Linsen Bolognese",
+    "product_quantity": 400,
+    "product_quantity_unit": "g",
+    "quantity": "400 g"
+  },
+  "status": 1,
+  "status_verbose": "product found",
+  "_source": "Open Food Facts contributors, ODbL: https://world.openfoodfacts.org/product/4070757289146"
+}

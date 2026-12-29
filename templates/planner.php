@@ -131,13 +131,13 @@ ob_start();
     <a class="btn secondary" href="<?php echo esc_url( add_query_arg( [
         'week'      => $current_week_start,
         'copy-form' => $week_start,
-    ], home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Copy to current week', 'cook-app' ); ?></a>
+    ], home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Copy recipes to current week', 'cook-app' ); ?></a>
 <?php endif; ?>
 <?php if ( $is_current_week && $plan_id ) : ?>
     <a class="btn secondary" href="<?php echo esc_url( add_query_arg( [
         'week'      => $next_week,
         'copy-form' => $week_start,
-    ], home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Copy to next week', 'cook-app' ); ?></a>
+    ], home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Copy recipes to next week', 'cook-app' ); ?></a>
 <?php endif; ?>
 <button class="btn fresh" type="submit" form="planner-form"><?php esc_html_e( 'Save week', 'cook-app' ); ?></button>
 <?php
@@ -190,6 +190,14 @@ cook_app_page_head( __( 'Week planner', 'cook-app' ), [
     </div>
 <?php endif; ?>
 
+<?php
+require_once __DIR__ . '/_food-helpers.php';
+$food_tracking = \CookApp\ServiceContainer::default()->foodTracking();
+$food_entries = $food_tracking->entries( $week_start, array_key_last( $days ) );
+$food_target = get_user_meta( get_current_user_id(), \CookApp\FoodTrackingService::TARGET, true );
+?>
+<p class="help"><?php esc_html_e( 'Plan saved foods alongside recipes using “Add food” in a meal slot. Nutrition totals cover food entries; recipe nutrition is not included.', 'cook-app' ); ?> <a href="<?php echo esc_url( home_url( '/cook-app/foods' ) ); ?>"><?php esc_html_e( 'Manage saved foods', 'cook-app' ); ?></a> · <a href="<?php echo esc_url( home_url( '/cook-app/diary' ) ); ?>"><?php esc_html_e( 'Food diary / calorie target', 'cook-app' ); ?></a></p>
+
 <nav class="planner-nav" aria-label="<?php esc_attr_e( 'Planner week navigation', 'cook-app' ); ?>">
     <a class="btn secondary" href="<?php echo esc_url( add_query_arg( 'week', $prev_week, home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Previous week', 'cook-app' ); ?></a>
     <a class="badge" href="<?php echo esc_url( home_url( '/cook-app/planner' ) ); ?>"><?php esc_html_e( 'This week', 'cook-app' ); ?></a>
@@ -219,6 +227,18 @@ cook_app_page_head( __( 'Week planner', 'cook-app' ), [
                     <?php echo esc_html( $day['short'] ); ?>
                     <span><?php echo esc_html( $day['label'] ); ?></span>
                 </h3>
+                <?php
+                $day_foods = array_filter( $food_entries, function( $entry ) use ( $date ) { return $entry['date'] === $date && $entry['kind'] === 'planned'; } );
+                $food_totals = $food_tracking->totals( $day_foods );
+                if ( $day_foods ) {
+                    cook_app_food_summary( $food_totals );
+                }
+                if ( $food_target !== '' && $food_target !== null ) : ?>
+                    <p class="help"><?php
+                        /* translators: %s: calories remaining. */
+                        echo esc_html( sprintf( __( '%s kcal remaining (food entries only)', 'cook-app' ), number_format_i18n( (float) $food_target - $food_totals['values']['calories'], 0 ) ) );
+                    ?></p>
+                <?php endif; ?>
                 <?php foreach ( $meal_slots as $slot => $slot_label ) :
                     $selected = isset( $meals[ $date ][ $slot ] ) ? absint( $meals[ $date ][ $slot ] ) : 0;
                     $selected_value = $selected && isset( $recipe_option_values[ $selected ] ) ? $recipe_option_values[ $selected ] : '';
@@ -229,6 +249,11 @@ cook_app_page_head( __( 'Week planner', 'cook-app' ), [
                     $is_copy_inserted = isset( $copy_inserted_slots[ $field_id ] );
                     ?>
                     <div class="planner-slot">
+                        <?php foreach ( $day_foods as $food_entry ) :
+                            if ( $food_entry['slot'] !== $slot ) { continue; } ?>
+                            <p class="food-plan-entry"><?php echo esc_html( $food_entry['name'] . ' — ' . number_format_i18n( $food_entry['quantity'], 2 ) . ' × ' . $food_entry['serving'] ); ?></p>
+                        <?php endforeach; ?>
+                        <a class="planner-action" href="<?php echo esc_url( add_query_arg( [ 'date' => $date, 'slot' => $slot, 'kind' => 'planned' ], home_url( '/cook-app/diary' ) ) ); ?>#entry-editor"><?php esc_html_e( 'Add food / review day', 'cook-app' ); ?></a>
                         <div class="planner-slot-label">
                             <label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $slot_label ); ?></label>
                             <button
@@ -281,6 +306,10 @@ cook_app_page_head( __( 'Week planner', 'cook-app' ), [
                             </div>
                         <?php endif; ?>
                     </div>
+                <?php endforeach; ?>
+                <?php foreach ( $day_foods as $food_entry ) :
+                    if ( $food_entry['slot'] !== 'snack' ) { continue; } ?>
+                    <p><strong><?php esc_html_e( 'Snack / drink', 'cook-app' ); ?>:</strong> <?php echo esc_html( $food_entry['name'] . ' — ' . number_format_i18n( $food_entry['quantity'], 2 ) . ' × ' . $food_entry['serving'] ); ?></p>
                 <?php endforeach; ?>
             </section>
         <?php endforeach; ?>
