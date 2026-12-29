@@ -23,7 +23,7 @@ class FoodNutritionParser {
                 return array_merge( $result, [ 'source_url' => $url ] );
             }
         }
-        $host = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
+        $host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
         if ( preg_match( '/(^|\.)fatsecret\.[a-z.]+$/', $host ) ) {
             $result = [ 'name' => '', 'serving' => '', 'source_url' => $url ];
             $heading = $xpath->query( '//h1' )->item( 0 );

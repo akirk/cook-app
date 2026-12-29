@@ -42,6 +42,7 @@ The namespace identifies terms; it is not a remote context endpoint. Cook App's 
 | `preferences` | Optional object with `units` and `household`; exports include it. |
 | `units` | String `metric` or `imperial`. |
 | `household` | Array of original ingredient term IDs kept as household ingredients. |
+| `calorie_target` | Optional non-negative daily kcal target, or blank when unset. |
 
 The importer reads the literal keys shown here. It does not perform general JSON-LD expansion or accept arbitrary alternate prefixes for `cookApp:backup`. A full backup requires each parsed recipe to have a unique, nonempty `@id` and exactly one corresponding recipe post record.
 
@@ -50,7 +51,7 @@ The importer reads the literal keys shown here. It does not perform general JSON
 | Term | JSON value and meaning |
 | --- | --- |
 | `id` | Required positive integer, unique among posts in this file; original post ID. |
-| `type` | Required string: `cb-recipes`, `cb-shopping-list`, `cb-week-plan`, or `cb-cooked-entry`. |
+| `type` | Required string: `cb-recipes`, `cb-shopping-list`, `cb-week-plan`, `cb-cooked-entry`, `cb-food`, or `cb-food-entry`. |
 | `recipe` | Required for `cb-recipes`: string matching a Recipe node's `@id`. |
 | `title` | String for non-recipe entries; recipes obtain it from the graph's `name`. |
 | `content` | String containing post content; recipes obtain it from the graph's `description`. |
@@ -86,6 +87,8 @@ These property names are the stored WordPress keys. Under the backup context the
 | `_cookbook_week_meals` | Object mapping dates to meal-slot objects whose values are integer recipe IDs; `0` means an empty slot. |
 | `_cookbook_cooked_recipe_id` | Original recipe post ID for a cooking history entry. |
 | `_cookbook_cooked_date`, `_cookbook_cooked_note` | Cooking date and note. |
+| `_cookbook_food_data` | Saved food or diary snapshot object, described below. |
+| `_cookbook_food_date` | Diary date in `YYYY-MM-DD` form; must match the snapshot date. |
 
 Ingredient and shopping objects can contain `amount`, `unit`, `name`, `notes`, `term_id`, and `term_ids`. The first four describe the ingredient; `term_id` and `term_ids` refer to ingredient taxonomy entries. Shopping objects can also use `source_recipe_id` and `source_recipes` (objects with `id` and `title`); nested `recipe_id` is treated as a recipe reference. These arrays preserve stored application data rather than defining separate schema.org entities.
 
@@ -94,6 +97,10 @@ Ingredient and shopping objects can contain `amount`, `unit`, `name`, `notes`, `
 Each record has a required positive integer `id` (unique among terms), a `taxonomy` string, a nonempty `name` string, and an integer `parent` (`0` for no parent). Supported taxonomies are `recipe_category`, `recipe_cuisine`, `recipe_tag`, and `recipe_ingredient`. Exports include all terms in these taxonomies, including ancestors and household-only terms.
 
 ## References and restore behavior
+
+Saved foods (`cb-food`) have `_cookbook_food_data` containing `serving`, `source_url`, and a `nutrition` object. Nutrition keys are `calories` (kcal), `fat`, `carbs`, `protein`, `fiber`, `sugar`, and `salt` (grams), all per described portion. A missing value is `null`, distinct from a known zero.
+
+Diary records (`cb-food-entry`) store `date`, `slot` (`breakfast`, `lunch`, `dinner`, or `snack`), `kind` (`planned` or `eaten`), `quantity` (positive portion multiplier), `name`, `serving`, `nutrition`, `food_id`, and `source_entry_id` inside `_cookbook_food_data`. Values are snapshots rather than live references to the food label. An eaten copy uses its planned entry as `parent`. Food and source-entry references are remapped on restore, with missing references becoming `0`. Food and diary posts always restore as `private`.
 
 Original IDs belong to the file, not the destination installation. Posts and terms have separate ID spaces. Restore creates new posts under the signed-in user, then remaps post parents, taxonomy assignments, recipe references in metadata, meal slots, ingredient references, and household preferences. Existing taxonomy terms are reused by name within their taxonomy; new terms are created as needed. Parent relationships cannot contain cycles or cross post types / taxonomies. Taxonomy assignments must point to included terms in the matching taxonomy.
 

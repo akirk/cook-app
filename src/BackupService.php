@@ -360,7 +360,6 @@ class BackupService extends AbstractService {
         }
     }
 
-
     private function validate_meta( array $meta ): void {
         $arrays = [ App::META_INGREDIENTS, App::META_INSTRUCTIONS, App::META_PARTS,
             App::META_SHOPPING_ITEMS, App::META_SHOPPING_ITEM_SOURCE_RECIPES,
