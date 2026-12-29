@@ -131,13 +131,13 @@ ob_start();
     <a class="btn secondary" href="<?php echo esc_url( add_query_arg( [
         'week'      => $current_week_start,
         'copy-form' => $week_start,
-    ], home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Copy to current week', 'cook-app' ); ?></a>
+    ], home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Copy recipes to current week', 'cook-app' ); ?></a>
 <?php endif; ?>
 <?php if ( $is_current_week && $plan_id ) : ?>
     <a class="btn secondary" href="<?php echo esc_url( add_query_arg( [
         'week'      => $next_week,
         'copy-form' => $week_start,
-    ], home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Copy to next week', 'cook-app' ); ?></a>
+    ], home_url( '/cook-app/planner' ) ) ); ?>"><?php esc_html_e( 'Copy recipes to next week', 'cook-app' ); ?></a>
 <?php endif; ?>
 <button class="btn fresh" type="submit" form="planner-form"><?php esc_html_e( 'Save week', 'cook-app' ); ?></button>
 <?php

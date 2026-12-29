@@ -49,7 +49,7 @@ $day = new DateTimeImmutable( $date, wp_timezone() );
     $filtered = array_filter( $entries, function( $entry ) use ( $kind ) { return $entry['kind'] === $kind; } );
     $totals = $tracking->totals( $filtered );
     ?>
-    <section class="card">
+    <section class="food-card">
         <h2><?php echo esc_html( $label ); ?></h2>
         <?php cook_app_food_summary( $totals ); ?>
         <?php if ( $target !== '' && $target !== null ) : ?>
@@ -88,7 +88,7 @@ $day = new DateTimeImmutable( $date, wp_timezone() );
 <?php endforeach; ?>
 </div>
 <p class="help"><?php esc_html_e( 'Totals cover food diary entries. Recipe slots in the week planner have no nutrition assigned and are not included. Planned and eaten totals are separate; marking a meal as eaten keeps its original plan.', 'cook-app' ); ?></p>
-<section class="card" id="entry-editor">
+<section class="food-card" id="entry-editor">
     <h2><?php echo esc_html( $edit_id ? __( 'Edit entry', 'cook-app' ) : __( 'Add food', 'cook-app' ) ); ?></h2>
     <?php cook_app_food_form( 'save_entry', $edit_id ); ?>
         <div class="food-entry-fields">
@@ -125,7 +125,7 @@ $day = new DateTimeImmutable( $date, wp_timezone() );
         </div>
     </form>
 </section>
-<section class="card">
+<section class="food-card">
     <h2><?php esc_html_e( 'Daily calorie target', 'cook-app' ); ?></h2>
     <?php cook_app_food_form( 'target', 0, $date ); ?>
         <label><?php esc_html_e( 'Your target (kcal, optional)', 'cook-app' ); ?><input type="text" inputmode="decimal" name="food[target]" value="<?php echo esc_attr( $target ); ?>"></label>

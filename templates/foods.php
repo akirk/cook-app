@@ -32,7 +32,7 @@ $flash = cook_app_food_flash();
 $draft = array_merge( $draft, $flash['draft'] ?? [] );
 ?>
 <div class="food-layout">
-<section class="card">
+<section class="food-card">
     <h2><?php esc_html_e( 'Import a food page', 'cook-app' ); ?></h2>
     <p class="help"><?php esc_html_e( 'Supports Austrian FatSecret pages and pages with schema.org nutrition data. Import previews the values; check the portion size before saving.', 'cook-app' ); ?></p>
     <?php cook_app_food_form( 'import' ); ?>
@@ -40,7 +40,7 @@ $draft = array_merge( $draft, $flash['draft'] ?? [] );
         <button class="btn secondary" type="submit"><?php esc_html_e( 'Preview import', 'cook-app' ); ?></button>
     </form>
 </section>
-<section class="card" id="food-editor">
+<section class="food-card" id="food-editor">
     <h2><?php echo esc_html( $edit_id ? __( 'Edit food', 'cook-app' ) : __( 'Save a food or simple meal', 'cook-app' ) ); ?></h2>
     <?php cook_app_food_form( 'save_food', $edit_id ); ?>
         <label><?php esc_html_e( 'Name', 'cook-app' ); ?><input type="text" name="food[name]" required value="<?php echo esc_attr( $draft['name'] ?? '' ); ?>" placeholder="<?php esc_attr_e( 'Bread, butter and jam', 'cook-app' ); ?>"></label>
@@ -60,7 +60,7 @@ $draft = array_merge( $draft, $flash['draft'] ?? [] );
 <?php foreach ( $foods as $food ) :
     $data = $tracking->data( $food->ID );
     ?>
-    <article class="card">
+    <article class="food-card">
         <h3><?php echo esc_html( $food->post_title ); ?></h3>
         <p><?php echo esc_html( $data['serving'] ); ?></p>
         <?php cook_app_food_summary( $tracking->totals( [ [ 'quantity' => 1, 'nutrition' => $data['nutrition'] ] ] ) ); ?>

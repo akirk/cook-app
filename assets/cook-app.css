@@ -595,4 +595,8 @@ main { max-width: 1120px; }
 .food-totals dt { font-size: .85em; }
 .food-totals dd { margin: 0; font-weight: 600; }
 .food-entries { list-style: none; padding: 0; }
-.food-entries > li { padding-block: .75rem; border-bottom: 1px solid var(--border, #ddd); }
+.food-entries > li { padding-block: .75rem; border-bottom: 1px solid var(--line); }
+.food-card { min-width: 0; margin-block: 1rem; padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.food-layout > .food-card, .food-library > .food-card { margin-block: 0; }
+.food-card > h2:first-child, .food-card > h3:first-child { margin-top: 0; }
+.food-form > .btn { justify-self: start; }
