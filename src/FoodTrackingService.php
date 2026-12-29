@@ -332,6 +332,9 @@ class FoodTrackingService extends AbstractService {
         try {
             if ( $page === 'diary' ) {
                 $args['date'] = $this->date( $raw['date'] ?? current_time( 'Y-m-d' ) );
+                if ( in_array( $raw['return_view'] ?? '', [ 'planned', 'eaten' ], true ) ) {
+                    $args['view'] = $raw['return_view'];
+                }
             }
             switch ( $operation ) {
                 case 'save_food':
@@ -345,9 +348,11 @@ class FoodTrackingService extends AbstractService {
                     break;
                 case 'save_entry':
                     $this->save_entry( $raw, $id );
+                    $args['view'] = $raw['kind'];
                     break;
                 case 'eat':
                     $this->mark_eaten( $id );
+                    $args['view'] = 'eaten';
                     break;
                 case 'delete_food':
                 case 'delete_entry':

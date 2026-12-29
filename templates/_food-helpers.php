@@ -33,9 +33,13 @@ function cook_app_food_summary( array $totals ): void {
     $fields = \CookApp\ServiceContainer::default()->foodTracking()->fields();
     ?>
     <dl class="food-totals">
-        <?php foreach ( [ 'calories', 'fat', 'saturated_fat', 'carbs', 'sugar', 'protein', 'fiber', 'salt' ] as $key ) : ?>
-            <div><dt><?php echo esc_html( $fields[ $key ] ); ?></dt>
-                <dd><?php echo esc_html( number_format_i18n( $totals['values'][ $key ], 1 ) ); ?><?php if ( $totals['missing'][ $key ] ) : ?> <span class="help"><?php esc_html_e( '(incomplete)', 'cook-app' ); ?></span><?php endif; ?></dd>
+        <?php foreach ( [ 'calories', 'fat', 'saturated_fat', 'carbs', 'sugar', 'protein', 'fiber', 'salt' ] as $key ) :
+            $missing = $totals['missing'][ $key ];
+            $value = $totals['values'][ $key ];
+            ?>
+            <div class="<?php echo in_array( $key, [ 'saturated_fat', 'sugar' ], true ) ? 'food-nutrient-subrow' : ''; ?>">
+                <dt><?php echo esc_html( $fields[ $key ] ); ?></dt>
+                <dd><?php echo esc_html( $missing && ! $value ? '—' : number_format_i18n( $value, $key === 'calories' ? 0 : 1 ) ); ?><?php if ( $missing && $value ) : ?><span title="<?php esc_attr_e( 'Known subtotal; some nutrition is missing', 'cook-app' ); ?>">+</span><?php endif; ?><?php if ( $missing ) : ?><span class="screen-reader-text"> <?php esc_html_e( 'Incomplete', 'cook-app' ); ?></span><?php endif; ?></dd>
             </div>
         <?php endforeach; ?>
     </dl>

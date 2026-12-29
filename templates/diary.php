@@ -9,128 +9,149 @@ if ( ! is_user_logged_in() ) {
 use CookApp\ServiceContainer;
 use CookApp\FoodTrackingService;
 $tracking = ServiceContainer::default()->foodTracking();
-// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only date and edit selection.
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only date, view and edit selection.
 try {
     $date = $tracking->date( isset( $_GET['date'] ) ? sanitize_text_field( wp_unslash( $_GET['date'] ) ) : current_time( 'Y-m-d' ) );
 } catch ( Exception $error ) {
     $date = current_time( 'Y-m-d' );
 }
+$today = current_time( 'Y-m-d' );
+$requested_view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : ( isset( $_GET['kind'] ) ? sanitize_key( wp_unslash( $_GET['kind'] ) ) : '' );
+$view = in_array( $requested_view, [ 'planned', 'eaten' ], true ) ? $requested_view : ( $date > $today ? 'planned' : 'eaten' );
 $edit_id = isset( $_GET['edit'] ) ? absint( $_GET['edit'] ) : 0;
-$draft = [ 'food_id' => isset( $_GET['food_id'] ) ? absint( $_GET['food_id'] ) : 0, 'date' => $date, 'slot' => isset( $_GET['slot'] ) ? sanitize_key( wp_unslash( $_GET['slot'] ) ) : 'lunch', 'kind' => isset( $_GET['kind'] ) && $_GET['kind'] === 'planned' ? 'planned' : 'eaten', 'quantity' => 1 ];
+$open_editor = $edit_id || isset( $_GET['kind'] ) || isset( $_GET['slot'] ) || isset( $_GET['food_id'] ) || isset( $_GET['add'] );
+$draft = [ 'food_id' => isset( $_GET['food_id'] ) ? absint( $_GET['food_id'] ) : 0, 'date' => $date, 'slot' => isset( $_GET['slot'] ) ? sanitize_key( wp_unslash( $_GET['slot'] ) ) : 'lunch', 'kind' => $view, 'quantity' => 1 ];
 // phpcs:enable WordPress.Security.NonceVerification.Recommended
 if ( $edit_id ) {
     try {
         $tracking->owned( $edit_id, FoodTrackingService::ENTRY_TYPE );
         $data = $tracking->data( $edit_id );
         $draft = array_merge( $data['nutrition'], $data );
+        $date = $data['date'];
+        $view = $data['kind'];
     } catch ( Exception $error ) {
         $edit_id = 0;
     }
 }
 $entries = $tracking->entries( $date );
 $foods = $tracking->foods();
+$food_ids = array_map( function( $food ) { return (int) $food->ID; }, $foods );
+if ( ! $edit_id && ! in_array( $draft['food_id'], $food_ids, true ) ) {
+    $draft['food_id'] = $food_ids[0] ?? 0;
+}
 $slots = array_merge( ServiceContainer::default()->planner()->meal_slots(), [ 'snack' => __( 'Snack / drink', 'cook-app' ) ] );
 $target = get_user_meta( get_current_user_id(), FoodTrackingService::TARGET, true );
+$has_target = $target !== '' && $target !== null;
 $page_title = __( 'Food diary', 'cook-app' );
 include __DIR__ . '/_header.php';
 require_once __DIR__ . '/_food-helpers.php';
-cook_app_page_head( $page_title, [ 'current_section' => 'diary', 'subtitle' => __( 'Plan your intake or record what you ate, including past dates.', 'cook-app' ) ] );
+cook_app_page_head( $page_title, [ 'current_section' => 'diary' ] );
 $flash = cook_app_food_flash();
 $draft = array_merge( $draft, $flash['draft'] ?? [] );
+if ( isset( $flash['error'] ) && isset( $flash['draft']['quantity'] ) ) {
+    $open_editor = true;
+}
 $day = new DateTimeImmutable( $date, wp_timezone() );
+$filtered = array_filter( $entries, function( $entry ) use ( $view ) { return $entry['kind'] === $view; } );
+$totals = $tracking->totals( $filtered );
+$complete_calories = ! $totals['missing']['calories'];
+$base_url = home_url( '/cook-app/diary' );
 ?>
-<nav class="planner-nav" aria-label="<?php esc_attr_e( 'Diary dates', 'cook-app' ); ?>">
-    <a class="btn secondary" href="<?php echo esc_url( add_query_arg( 'date', $day->modify( '-1 day' )->format( 'Y-m-d' ), home_url( '/cook-app/diary' ) ) ); ?>"><?php esc_html_e( 'Previous day', 'cook-app' ); ?></a>
-    <form method="get"><label><?php esc_html_e( 'Date', 'cook-app' ); ?><input type="date" name="date" value="<?php echo esc_attr( $date ); ?>" required></label><button class="btn secondary" type="submit"><?php esc_html_e( 'Go', 'cook-app' ); ?></button></form>
-    <a class="btn secondary" href="<?php echo esc_url( add_query_arg( 'date', $day->modify( '+1 day' )->format( 'Y-m-d' ), home_url( '/cook-app/diary' ) ) ); ?>"><?php esc_html_e( 'Next day', 'cook-app' ); ?></a>
-</nav>
-<div class="food-layout">
-<?php foreach ( [ 'planned' => __( 'Planned', 'cook-app' ), 'eaten' => __( 'Eaten', 'cook-app' ) ] as $kind => $label ) :
-    $filtered = array_filter( $entries, function( $entry ) use ( $kind ) { return $entry['kind'] === $kind; } );
-    $totals = $tracking->totals( $filtered );
-    ?>
-    <section class="food-card">
-        <h2><?php echo esc_html( $label ); ?></h2>
-        <?php cook_app_food_summary( $totals ); ?>
-        <?php if ( $target !== '' && $target !== null ) : ?>
-            <p><?php
-                /* translators: 1: remaining calories, 2: daily calorie target. */
-                echo esc_html( sprintf( __( '%1$s kcal remaining against your %2$s kcal target.', 'cook-app' ), number_format_i18n( (float) $target - $totals['values']['calories'], 0 ), number_format_i18n( (float) $target, 0 ) ) );
-                if ( $totals['missing']['calories'] ) { echo ' '; esc_html_e( 'Some calories are unknown.', 'cook-app' ); }
+<div class="diary-page">
+    <div class="diary-toolbar">
+        <nav class="diary-dates" aria-label="<?php esc_attr_e( 'Diary dates', 'cook-app' ); ?>">
+            <a class="btn secondary diary-day-step" aria-label="<?php esc_attr_e( 'Previous day', 'cook-app' ); ?>" href="<?php echo esc_url( add_query_arg( [ 'date' => $day->modify( '-1 day' )->format( 'Y-m-d' ), 'view' => $view ], $base_url ) ); ?>">‹</a>
+            <form method="get" action="<?php echo esc_url( $base_url ); ?>" class="diary-date-picker">
+                <label class="screen-reader-text" for="diary-date"><?php esc_html_e( 'Date', 'cook-app' ); ?></label>
+                <input id="diary-date" type="date" name="date" value="<?php echo esc_attr( $date ); ?>" required>
+                <input type="hidden" name="view" value="<?php echo esc_attr( $view ); ?>">
+                <button class="btn secondary" type="submit"><?php esc_html_e( 'Go', 'cook-app' ); ?></button>
+            </form>
+            <a class="btn secondary diary-day-step" aria-label="<?php esc_attr_e( 'Next day', 'cook-app' ); ?>" href="<?php echo esc_url( add_query_arg( [ 'date' => $day->modify( '+1 day' )->format( 'Y-m-d' ), 'view' => $view ], $base_url ) ); ?>">›</a>
+        </nav>
+        <a class="diary-today" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( 'Today', 'cook-app' ); ?></a>
+    </div>
+    <div class="diary-view-bar">
+        <nav class="diary-views" aria-label="<?php esc_attr_e( 'Entry type', 'cook-app' ); ?>">
+            <?php foreach ( [ 'eaten' => __( 'Eaten', 'cook-app' ), 'planned' => __( 'Planned', 'cook-app' ) ] as $kind => $label ) : ?>
+                <a href="<?php echo esc_url( add_query_arg( [ 'date' => $date, 'view' => $kind ], $base_url ) ); ?>" <?php echo $kind === $view ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+            <?php endforeach; ?>
+        </nav>
+        <a class="btn" data-diary-add href="<?php echo esc_url( add_query_arg( [ 'date' => $date, 'view' => $view, 'add' => 1 ], $base_url ) ); ?>#entry-editor"><?php esc_html_e( 'Add food', 'cook-app' ); ?></a>
+    </div>
+    <section class="diary-day-summary" aria-label="<?php esc_attr_e( 'Daily nutrition', 'cook-app' ); ?>">
+        <div class="diary-energy">
+            <div class="diary-energy-value"><?php echo esc_html( ! $complete_calories && ! $totals['values']['calories'] ? '—' : number_format_i18n( $totals['values']['calories'], 0 ) . ( $complete_calories ? '' : '+' ) ); ?><span> kcal</span></div>
+            <p class="help"><?php
+                if ( ! $complete_calories ) {
+                    esc_html_e( 'Some calories are unknown', 'cook-app' );
+                } elseif ( $has_target ) {
+                    $remaining = (float) $target - $totals['values']['calories'];
+                    /* translators: %s: calories left or over the target. */
+                    echo esc_html( sprintf( $remaining >= 0 ? __( '%s kcal left', 'cook-app' ) : __( '%s kcal over target', 'cook-app' ), number_format_i18n( abs( $remaining ), 0 ) ) );
+                } else {
+                    echo esc_html( $view === 'planned' ? __( 'Planned for this day', 'cook-app' ) : __( 'Recorded for this day', 'cook-app' ) );
+                }
             ?></p>
-        <?php endif; ?>
-        <?php foreach ( $slots as $slot => $slot_label ) :
-            $meal_entries = array_filter( $filtered, function( $entry ) use ( $slot ) { return $entry['slot'] === $slot; } );
-            if ( ! $meal_entries ) { continue; }
-            ?>
-            <h3><?php echo esc_html( $slot_label ); ?></h3>
-            <ul class="food-entries">
-            <?php foreach ( $meal_entries as $entry_id => $entry ) : ?>
-                <li>
-                    <strong><?php echo esc_html( $entry['name'] ); ?></strong>
-                    <p><?php echo esc_html( number_format_i18n( $entry['quantity'], 2 ) . ' × ' . $entry['serving'] ); ?></p>
-                    <?php cook_app_food_summary( $tracking->totals( [ $entry ] ) ); ?>
-                    <div class="food-actions">
-                        <a href="<?php echo esc_url( add_query_arg( [ 'date' => $date, 'edit' => $entry_id ], home_url( '/cook-app/diary' ) ) ); ?>#entry-editor"><?php esc_html_e( 'Edit', 'cook-app' ); ?></a>
-                        <?php if ( $kind === 'planned' ) :
-                            $logged = array_filter( $entries, function( $other ) use ( $entry_id ) { return (int) ( $other['source_entry_id'] ?? 0 ) === $entry_id; } );
-                            if ( $logged ) : ?><span class="badge"><?php esc_html_e( 'Recorded as eaten', 'cook-app' ); ?></span>
-                            <?php else : cook_app_food_form( 'eat', $entry_id, $date ); ?><button class="btn secondary" type="submit"><?php esc_html_e( 'Mark as eaten', 'cook-app' ); ?></button></form><?php endif;
-                        endif; ?>
-                        <?php cook_app_food_form( 'delete_entry', $entry_id, $date ); ?><button class="btn secondary" type="submit"><?php esc_html_e( 'Remove', 'cook-app' ); ?></button></form>
+            <?php if ( $has_target ) : ?><a class="diary-target-link" href="#diary-target"><?php
+                /* translators: %s: daily calorie target. */
+                echo esc_html( sprintf( __( 'Target: %s kcal', 'cook-app' ), number_format_i18n( (float) $target, 0 ) ) );
+            ?></a><?php endif; ?>
+        </div>
+        <dl class="diary-macros">
+            <?php foreach ( [ 'protein' => __( 'Protein', 'cook-app' ), 'carbs' => __( 'Carbs', 'cook-app' ), 'fat' => __( 'Fat', 'cook-app' ) ] as $key => $label ) : ?>
+                <div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo esc_html( $totals['missing'][ $key ] && ! $totals['values'][ $key ] ? '—' : number_format_i18n( $totals['values'][ $key ], 1 ) . ( $totals['missing'][ $key ] ? '+' : '' ) ); ?><span> g</span></dd></div>
+            <?php endforeach; ?>
+        </dl>
+        <?php if ( $has_target && (float) $target > 0 ) : ?><progress class="diary-progress" value="<?php echo esc_attr( min( (float) $target, $totals['values']['calories'] ) ); ?>" max="<?php echo esc_attr( $target ); ?>" aria-label="<?php esc_attr_e( 'Calories against daily target', 'cook-app' ); ?>"></progress><?php endif; ?>
+        <details class="diary-nutrition"><summary><?php esc_html_e( 'All nutrients', 'cook-app' ); ?></summary><?php cook_app_food_summary( $totals ); ?></details>
+    </section>
+    <div class="diary-meals">
+    <?php foreach ( $slots as $slot => $slot_label ) :
+        $meal_entries = array_filter( $filtered, function( $entry ) use ( $slot ) { return $entry['slot'] === $slot; } );
+        ?>
+        <section class="diary-meal">
+            <div class="diary-meal-heading"><h2><?php echo esc_html( $slot_label ); ?></h2><a data-diary-add data-meal-slot="<?php echo esc_attr( $slot ); ?>" href="<?php echo esc_url( add_query_arg( [ 'date' => $date, 'view' => $view, 'slot' => $slot ], $base_url ) ); ?>#entry-editor"><?php esc_html_e( 'Add', 'cook-app' ); ?></a></div>
+            <?php if ( ! $meal_entries ) : ?><p class="diary-empty"><?php echo esc_html( $view === 'planned' ? __( 'Nothing planned', 'cook-app' ) : __( 'Nothing recorded', 'cook-app' ) ); ?></p><?php endif; ?>
+            <ul class="diary-entry-list">
+            <?php foreach ( $meal_entries as $entry_id => $entry ) :
+                $entry_totals = $tracking->totals( [ $entry ] );
+                ?>
+                <li class="diary-entry">
+                    <div class="diary-entry-heading">
+                        <div class="diary-entry-name"><strong><?php echo esc_html( $entry['name'] ); ?></strong><span><?php echo esc_html( rtrim( rtrim( number_format_i18n( $entry['quantity'], 2 ), '0' ), '.,' ) . ' × ' . $entry['serving'] ); ?></span></div>
+                        <span class="diary-entry-calories"><?php echo esc_html( $entry_totals['missing']['calories'] ? '—' : number_format_i18n( $entry_totals['values']['calories'], 0 ) ); ?><small> kcal</small></span>
+                    </div>
+                    <div class="diary-entry-actions">
+                        <details class="diary-nutrition"><summary><?php esc_html_e( 'Nutrition', 'cook-app' ); ?></summary><?php cook_app_food_summary( $entry_totals ); ?></details>
+                        <div class="diary-entry-controls">
+                            <a href="<?php echo esc_url( add_query_arg( [ 'date' => $date, 'edit' => $entry_id ], $base_url ) ); ?>#entry-editor"><?php esc_html_e( 'Edit', 'cook-app' ); ?></a>
+                            <?php if ( $view === 'planned' ) :
+                                $logged = array_filter( $entries, function( $other ) use ( $entry_id ) { return (int) ( $other['source_entry_id'] ?? 0 ) === $entry_id; } );
+                                if ( $logged ) : ?><span class="diary-recorded"><?php esc_html_e( 'Eaten', 'cook-app' ); ?></span><?php else : cook_app_food_form( 'eat', $entry_id, $date ); ?><button class="diary-text-button" type="submit"><?php esc_html_e( 'Mark as eaten', 'cook-app' ); ?></button></form><?php endif;
+                            endif; ?>
+                            <?php cook_app_food_form( 'delete_entry', $entry_id, $date ); ?><input type="hidden" name="food[return_view]" value="<?php echo esc_attr( $view ); ?>"><button class="food-archive" type="submit"><?php esc_html_e( 'Remove', 'cook-app' ); ?></button></form>
+                        </div>
                     </div>
                 </li>
             <?php endforeach; ?>
             </ul>
-        <?php endforeach; ?>
-        <?php if ( ! $filtered ) : ?><p class="help"><?php esc_html_e( 'No food entries for this day yet.', 'cook-app' ); ?></p><?php endif; ?>
-    </section>
-<?php endforeach; ?>
+        </section>
+    <?php endforeach; ?>
+    </div>
+    <?php include __DIR__ . '/_diary-entry-form.php'; ?>
+    <details class="diary-settings" id="diary-target">
+        <summary><?php esc_html_e( 'Daily calorie target', 'cook-app' ); ?></summary>
+        <?php cook_app_food_form( 'target', 0, $date ); ?>
+            <input type="hidden" name="food[return_view]" value="<?php echo esc_attr( $view ); ?>">
+            <label><?php esc_html_e( 'Target (kcal)', 'cook-app' ); ?><input type="text" inputmode="decimal" name="food[target]" value="<?php echo esc_attr( $target ); ?>"></label>
+            <button class="btn secondary" type="submit"><?php esc_html_e( 'Save target', 'cook-app' ); ?></button>
+            <p class="help"><?php esc_html_e( 'Applies to each day. Leave blank to clear it.', 'cook-app' ); ?></p>
+        </form>
+    </details>
+    <details class="diary-settings"><summary><?php esc_html_e( 'About these totals', 'cook-app' ); ?></summary><p class="help"><?php esc_html_e( 'Totals cover this view’s food entries. Recipe slots are not included. Planned and eaten records remain separate. A plus sign marks a known subtotal with missing nutrition; a dash means the value is unknown.', 'cook-app' ); ?></p></details>
 </div>
-<p class="help"><?php esc_html_e( 'Totals cover food diary entries. Recipe slots in the week planner have no nutrition assigned and are not included. Planned and eaten totals are separate; marking a meal as eaten keeps its original plan.', 'cook-app' ); ?></p>
-<section class="food-card" id="entry-editor">
-    <h2><?php echo esc_html( $edit_id ? __( 'Edit entry', 'cook-app' ) : __( 'Add food', 'cook-app' ) ); ?></h2>
-    <?php cook_app_food_form( 'save_entry', $edit_id ); ?>
-        <div class="food-entry-fields">
-            <label><?php esc_html_e( 'Date', 'cook-app' ); ?><input type="date" name="food[date]" required value="<?php echo esc_attr( $draft['date'] ); ?>"></label>
-            <label><?php esc_html_e( 'Meal', 'cook-app' ); ?><select name="food[slot]">
-                <?php foreach ( $slots as $slot => $label ) : ?><option value="<?php echo esc_attr( $slot ); ?>" <?php selected( $draft['slot'], $slot ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?>
-            </select></label>
-            <?php if ( $edit_id ) : ?><input type="hidden" name="food[kind]" value="<?php echo esc_attr( $draft['kind'] ); ?>"><?php endif; ?>
-            <label><?php esc_html_e( 'Record as', 'cook-app' ); ?><select name="food[kind]" <?php disabled( (bool) $edit_id ); ?>>
-                <option value="planned" <?php selected( $draft['kind'], 'planned' ); ?>><?php esc_html_e( 'Planned', 'cook-app' ); ?></option><option value="eaten" <?php selected( $draft['kind'], 'eaten' ); ?>><?php esc_html_e( 'Eaten', 'cook-app' ); ?></option>
-            </select></label>
-            <label><?php esc_html_e( 'Portions', 'cook-app' ); ?><input type="text" inputmode="decimal" name="food[quantity]" required value="<?php echo esc_attr( $draft['quantity'] ); ?>"></label>
-        </div>
-        <label><?php esc_html_e( 'Saved food', 'cook-app' ); ?><select name="food[food_id]">
-            <option value="0"><?php esc_html_e( 'Quick entry (describe below)', 'cook-app' ); ?></option>
-            <?php
-            $food_ids = array_map( function( $food ) { return (int) $food->ID; }, $foods );
-            if ( ! empty( $draft['food_id'] ) && ! in_array( (int) $draft['food_id'], $food_ids, true ) ) : ?>
-                <option value="<?php echo (int) $draft['food_id']; ?>" selected><?php echo esc_html( $draft['name'] . ' — ' . $draft['serving'] ); ?></option>
-            <?php endif; ?>
-            <?php foreach ( $foods as $food ) : $data = $tracking->data( $food->ID ); ?>
-                <option value="<?php echo (int) $food->ID; ?>" <?php selected( $draft['food_id'] ?? 0, $food->ID ); ?>><?php echo esc_html( $food->post_title . ' — ' . $data['serving'] ); ?></option>
-            <?php endforeach; ?>
-        </select></label>
-        <p class="help"><?php esc_html_e( 'Saved foods supply their own name and nutrition. Portions multiply the saved values: use 0.5 for half a meal. If values are per 100 g, use 4 for 400 g.', 'cook-app' ); ?></p>
-        <details <?php echo empty( $draft['food_id'] ) ? 'open' : ''; ?>>
-            <summary><?php esc_html_e( 'Quick entry details and optional nutrition', 'cook-app' ); ?></summary>
-            <label><?php esc_html_e( 'Description', 'cook-app' ); ?><input type="text" name="food[name]" value="<?php echo esc_attr( $draft['name'] ?? '' ); ?>"></label>
-            <label><?php esc_html_e( 'One portion is', 'cook-app' ); ?><input type="text" name="food[serving]" value="<?php echo esc_attr( $draft['serving'] ?? '' ); ?>" placeholder="<?php esc_attr_e( '1 sandwich', 'cook-app' ); ?>"></label>
-            <?php cook_app_food_nutrition_fields( $draft ); ?>
-        </details>
-        <div class="food-actions"><button class="btn" type="submit"><?php esc_html_e( 'Save entry', 'cook-app' ); ?></button><a href="<?php echo esc_url( home_url( '/cook-app/foods' ) ); ?>"><?php esc_html_e( 'Manage saved foods', 'cook-app' ); ?></a>
-            <?php if ( $edit_id ) : ?><a href="<?php echo esc_url( add_query_arg( 'date', $date, home_url( '/cook-app/diary' ) ) ); ?>"><?php esc_html_e( 'Cancel editing', 'cook-app' ); ?></a><?php endif; ?>
-        </div>
-    </form>
-</section>
-<section class="food-card">
-    <h2><?php esc_html_e( 'Daily calorie target', 'cook-app' ); ?></h2>
-    <?php cook_app_food_form( 'target', 0, $date ); ?>
-        <label><?php esc_html_e( 'Your target (kcal, optional)', 'cook-app' ); ?><input type="text" inputmode="decimal" name="food[target]" value="<?php echo esc_attr( $target ); ?>"></label>
-        <p class="help"><?php esc_html_e( 'Applies to each day. Leave blank to clear it.', 'cook-app' ); ?></p>
-        <button class="btn secondary" type="submit"><?php esc_html_e( 'Save target', 'cook-app' ); ?></button>
-    </form>
-</section>
-<?php include __DIR__ . '/_footer.php'; ?>
+<?php
+wp_app_enqueue_script( 'cook-app-diary', COOK_APP_PLUGIN_URL . 'assets/cook-app-diary.js', [], COOK_APP_VERSION, true, 'cook-app' );
+include __DIR__ . '/_footer.php';
+?>

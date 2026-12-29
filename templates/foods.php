@@ -72,6 +72,6 @@ cook_app_food_flash();
     </form>
 </dialog>
 <?php
-wp_app_enqueue_script( 'cook-app-foods', COOK_APP_PLUGIN_URL . 'assets/cook-app-foods.js', [], COOK_APP_VERSION, 'cook-app' );
+wp_app_enqueue_script( 'cook-app-foods', COOK_APP_PLUGIN_URL . 'assets/cook-app-foods.js', [], COOK_APP_VERSION, true, 'cook-app' );
 include __DIR__ . '/_footer.php';
 ?>
