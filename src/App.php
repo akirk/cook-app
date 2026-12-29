@@ -122,6 +122,17 @@ class App extends BaseApp {
                     $categories[ $term->term_id ] = $term->name;
                 }
             }
+            $widgets['cook-food-diary'] = [
+                'app' => 'cook-app', 'name' => __( 'Food diary', 'cook-app' ), 'layout' => 'feature',
+                'callback' => [ $this->services->foodDiaryWidget(), 'render' ],
+                'settings' => [ 'view' => [ 'label' => __( 'Show', 'cook-app' ), 'default' => 'eaten',
+                    'options' => [ 'eaten' => __( 'Eaten today', 'cook-app' ), 'planned' => __( 'Planned today', 'cook-app' ) ],
+                ] ],
+                'actions' => [
+                    'log' => [ 'label' => __( 'Log food', 'cook-app' ), 'icon' => 'dashicons-plus-alt2', 'url' => add_query_arg( [ 'view' => 'eaten', 'add' => 1 ], home_url( '/cook-app/diary' ) ) . '#entry-editor' ],
+                    'reminders' => [ 'label' => __( 'Reminder settings', 'cook-app' ), 'icon' => 'dashicons-bell', 'url' => home_url( '/cook-app/settings#food-reminders' ) ],
+                ],
+            ];
             $widgets['cook-recipe'] = [
                 'app'      => 'cook-app',
                 'name'     => __( 'From your cookbook', 'cook-app' ),
@@ -298,6 +309,9 @@ class App extends BaseApp {
         add_action( 'admin_post_cookbook_replace_ingredient', [ $recipes, 'handle_replace_ingredient' ] );
         add_action( 'admin_post_cookbook_add_to_shopping_list', [ $shopping_list, 'handle_add_to_shopping_list' ] );
         add_action( 'admin_post_cookbook_update_shopping_list', [ $shopping_list, 'handle_update_shopping_list' ] );
+        add_action( FoodReminderService::HOOK, [ $this->services->foodReminders(), 'run' ] );
+        add_action( 'admin_post_cookbook_food_reminders', [ $this->services->foodReminders(), 'handle_settings' ] );
+        add_action( 'deleted_user', [ $this->services->foodReminders(), 'delete_user_schedule' ] );
         add_action( 'admin_post_cookbook_food_tracking', [ $this->services->foodTracking(), 'handle' ] );
         add_action( 'admin_post_cookbook_save_planner', [ $planner, 'handle_save_planner' ] );
         add_action( 'admin_post_cookbook_add_planner_to_shopping_list', [ $shopping_list, 'handle_add_planner_to_shopping_list' ] );
@@ -380,6 +394,7 @@ class App extends BaseApp {
 
     public function activate(): void {
         $this->services->registry()->activate();
+        $this->services->foodReminders()->activate();
     }
 
     public function register_post_type(): void {

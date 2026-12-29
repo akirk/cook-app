@@ -130,6 +130,14 @@ An optional A–E grade is calculated using the updated (2023) Nutri-Score rules
 
 The week planner shows planned foods alongside recipes. Set an optional daily calorie target in the diary to compare planned and eaten food totals against it. These totals cover food entries only; recipes do not yet have calculated nutrition. Unknown nutrition is marked incomplete. Week-copy actions and shopping-list generation continue to apply to recipes. Full backups include saved foods, diary entries and the calorie target.
 
+### Can I see my food diary in My Apps and get reminders?
+
+Enable **Food diary** in the My Apps widget picker. It shows today's calories, macros, progress against your target and up to three meals. Its settings switch between eaten and planned food; the plus action opens the diary's entry form.
+
+Under **Settings → Food diary reminders**, choose an email reminder time and either “Only if I have not logged food today” or “Every day”. Reminders are off by default and use your WordPress account email. Planned meals do not suppress a missing-log reminder; food logged for a different date does not count for today. The schedule follows the site's timezone across daylight-saving changes. The email links to the diary and reminder settings. No more than one send attempt is made per day, including failed attempts.
+
+Delivery uses WordPress's configured mail service and WP-Cron, so a quiet site can send late. Disabling reminders cancels their scheduled event; plugin deactivation removes its reminder events. Email consent is per site and is not included in cookbook backups, so restoring a backup does not enable reminders.
+
 ### Can I make a shopping list from a weekly meal plan?
 
 Yes. Add recipes to the week planner, then add the planned recipes' ingredients to your shopping list.

@@ -161,9 +161,9 @@ class FoodTrackingService extends AbstractService {
         return is_array( $data ) ? $data : [];
     }
 
-    public function entries( string $start, string $end = '' ): array {
+    public function entries( string $start, string $end = '', int $user_id = 0 ): array {
         $posts = get_posts( [
-            'post_type' => self::ENTRY_TYPE, 'post_status' => 'private', 'author' => get_current_user_id(),
+            'post_type' => self::ENTRY_TYPE, 'post_status' => 'private', 'author' => $user_id ?: get_current_user_id(),
             'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'ASC',
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- personal diary date range.
             'meta_query' => [ [ 'key' => self::DATE_META, 'value' => [ $this->date( $start ), $this->date( $end ?: $start ) ], 'compare' => 'BETWEEN', 'type' => 'DATE' ] ],

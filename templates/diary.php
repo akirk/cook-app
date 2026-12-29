@@ -149,6 +149,7 @@ $base_url = home_url( '/cook-app/diary' );
             <p class="help"><?php esc_html_e( 'Applies to each day. Leave blank to clear it.', 'cook-app' ); ?></p>
         </form>
     </details>
+    <p class="help"><a href="<?php echo esc_url( home_url( '/cook-app/settings#food-reminders' ) ); ?>"><?php esc_html_e( 'Email reminders', 'cook-app' ); ?></a></p>
     <details class="diary-settings"><summary><?php esc_html_e( 'About these totals', 'cook-app' ); ?></summary><p class="help"><?php esc_html_e( 'Totals cover this view’s food entries. Recipe slots are not included. Planned and eaten records remain separate. A plus sign marks a known subtotal with missing nutrition; a dash means the value is unknown.', 'cook-app' ); ?></p></details>
 </div>
 <?php

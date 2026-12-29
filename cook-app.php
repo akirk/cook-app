@@ -62,5 +62,6 @@ register_activation_hook( COOK_APP_PLUGIN_FILE, function() {
 } );
 
 register_deactivation_hook( COOK_APP_PLUGIN_FILE, function() {
+    ServiceContainer::default()->foodReminders()->deactivate();
     flush_rewrite_rules();
 } );
