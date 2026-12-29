@@ -34,7 +34,7 @@ $draft = array_merge( $draft, $flash['draft'] ?? [] );
 <div class="food-layout">
 <section class="food-card">
     <h2><?php esc_html_e( 'Import a food page', 'cook-app' ); ?></h2>
-    <p class="help"><?php esc_html_e( 'Supports Austrian FatSecret pages and pages with schema.org nutrition data. Import previews the values; check the portion size before saving.', 'cook-app' ); ?></p>
+    <p class="help"><?php esc_html_e( 'Import previews the nutrition values. Check the portion size before saving.', 'cook-app' ); ?></p>
     <?php cook_app_food_form( 'import' ); ?>
         <label><?php esc_html_e( 'Food page URL', 'cook-app' ); ?><input type="url" name="food[source_url]" required value="<?php echo esc_attr( $draft['source_url'] ?? '' ); ?>" placeholder="https://example.com/food"></label>
         <button class="btn secondary" type="submit"><?php esc_html_e( 'Preview import', 'cook-app' ); ?></button>

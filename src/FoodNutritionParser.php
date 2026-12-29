@@ -42,10 +42,7 @@ class FoodNutritionParser {
             $text = $dom->textContent;
             if ( preg_match( '/Es sind\s+[\d,.]+\s+Kalorien in\s+([^\.\r\n]+)[.]/u', $text, $match ) ) {
                 $result['serving'] = trim( $match[1] );
-                if ( is_numeric( $result['serving'] ) ) {
-                    /* translators: %s: portion label from the source page. */
-                    $result['serving'] = sprintf( __( '1 portion (%s)', 'cook-app' ), $result['serving'] );
-                }
+
             }
             if ( $result['name'] !== '' && isset( $result['calories'] ) ) {
                 return $result;

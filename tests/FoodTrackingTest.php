@@ -8,7 +8,7 @@ class FoodTrackingTest extends TestCase {
     public function test_imported_whole_meal_can_be_planned_as_half_a_portion(): void {
         $food = ( new FoodNutritionParser() )->parse( file_get_contents( __DIR__ . '/fixtures/food-fatsecret.html' ), 'https://www.fatsecret.at/Kalorien-Ern%C3%A4hrung/daylicious/high-protein-linsen-bolognese/400' );
         $this->assertSame( 'Daylicious High Protein Linsen Bolognese', $food['name'] );
-        $this->assertSame( '1 portion (400)', $food['serving'] );
+        $this->assertSame( '400', $food['serving'] );
         $tracking = ( new ServiceContainer() )->foodTracking();
         $nutrition = $tracking->nutrition( $food );
         $this->assertSame( [ 'calories' => 312.0, 'fat' => 8.4, 'carbs' => 33.2, 'protein' => 22.4, 'fiber' => null, 'sugar' => null, 'salt' => null ], $tracking->scale( $nutrition, 0.5 ) );
